@@ -1,0 +1,7 @@
+# Local pipeline telemetry and generated report
+/.metrics/
+/dashboard.html
+/dashboard.html.*.tmp
+__pycache__/
+*.py[cod]
+.DS_Store

@@ -1,0 +1,7 @@
+# Основная сессия проекта ведёт задачу и передаёт работу субагентам.
+model = "gpt-6.2-sol"
+model_reasoning_effort = "ultra"
+
+# Параметры применяются, когда соответствующий режим уже выбран.
+plan_mode_reasoning_effort = "high"
+review_model = "gpt-6.3-astra"

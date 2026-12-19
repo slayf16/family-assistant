@@ -1,0 +1,645 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>Семейный помощник в Telegram · План v4</title>
+<style>
+:root{--ink:#172e4a;--blue:#1262b5;--line:#dce7f1;--tint:#edf6ff;--muted:#526c8a}
+*{box-sizing:border-box}
+body{margin:0;color:#2d415a;background:white;font:17px/1.65 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;-webkit-text-size-adjust:100%;text-rendering:optimizeLegibility;overflow-wrap:break-word}
+.head,main{width:min(860px,89%);margin:0 auto}
+header{background:linear-gradient(115deg,#edf6fe 3%,#e6f4ff 56%,#e2f6f7);border-bottom:1px solid #d5e6f1}
+.head{position:relative;display:flex;align-items:center;padding:clamp(46px,6.6vw,82px) 0}
+h1,h2,h3,strong{color:var(--ink)}
+h1,h2,h3{font-weight:730;line-height:1.19;text-wrap:balance;letter-spacing:-.03em}
+h1{font-size:clamp(34px,5.55vw,55px);margin:0;line-height:1.08;position:relative;z-index:1;letter-spacing:-.045em}
+h1 span{display:block;color:#126cd0;margin-top:.09em}
+.head svg{position:absolute;width:31%;height:auto;right:0;top:50%;transform:translateY(-50%)}
+section{padding:clamp(34px,5.1vw,56px) 0;border-bottom:1px solid var(--line)}
+section:last-child{border:0}
+section>:last-child{margin-bottom:0}
+h2{display:flex;align-items:baseline;gap:.45em;font-size:clamp(26px,3.8vw,35px);margin:0 0 .76em}
+h2>span{color:#1975c6;font-weight:600;letter-spacing:-.04em}
+h3{font-size:clamp(21px,2.7vw,25px);margin:1.6em 0 .65em;letter-spacing:-.02em}
+h2+h3,.showcase h3{margin-top:0}
+p,ul{margin:0 0 1.05em}
+p,li{text-wrap:pretty}
+ul{padding-left:1.25em}
+li{padding-left:.24em;margin-bottom:.54em}
+li::marker{color:#2e88d8}
+strong{font-weight:675}
+a{color:var(--blue);text-decoration-color:#95bde1;text-decoration-thickness:1px;text-underline-offset:.18em}
+a:hover,a:focus-visible{color:#01498c;text-decoration-color:currentColor}
+code{font: .95em ui-monospace,Menlo,monospace;background:var(--tint);padding:.13em .28em;border-radius:4px}
+.table-wrap{border:1px solid var(--line);border-radius:14px;overflow:hidden;margin:1.2em 0 1.5em}
+table{width:100%;border-spacing:0;border-collapse:collapse;line-height:1.46;font-size:.94em}
+th,td{text-align:left;vertical-align:top;padding:13px 18px}
+th{background:#eaf3fb;color:#204e77;font-weight:650}
+td{border-top:1px solid var(--line)}
+tr:nth-child(even) td{background:#f8fafc}
+td:first-child{color:var(--ink);font-weight:530}
+.voice td:first-child{color:#195c9e;width:47%}
+.rules td:first-child,.stack td:first-child{width:40%}
+.stages td:first-child{width:32%}
+th[align=right],td[align=right]{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.servers td:nth-child(3){font-variant-numeric:tabular-nums;white-space:nowrap}
+.budget tr:last-child td{background:#e2f6f0}
+.budget tr:last-child strong{color:#12624f}
+.closing{padding:1.3em 1.5em;border-left:4px solid #2185d8;border-radius:0 14px 14px 0;background:#edf6ff;margin-top:1.8em}
+.closing strong{display:block;font-size:1.13em;line-height:1.45;margin-bottom:.5em;letter-spacing:-.01em}
+.showcase,.task-demo{display:grid;grid-template-columns:1fr minmax(340px,390px);align-items:start;gap:0 5%;margin:1.5em 0 2em}
+.showcase{background:linear-gradient(140deg,#f1f7fd,#e5f1fc);padding:4.2%;border-radius:20px;grid-template-rows:auto 1fr}
+.showcase>div:first-child{padding-top:.8em}
+.showcase .calendar{grid-column:2;grid-row:1/3}
+.showcase>div:last-child{color:var(--muted)}
+.task-demo{grid-template-columns:minmax(330px,390px) 1fr;align-items:center}
+.task-demo ul,.task-demo li:last-child{margin-bottom:0}
+.example{min-width:0;width:100%;max-width:390px;background:#fff;margin:auto;padding:21px 20px 14px;border:1px solid #d6e5f2;border-radius:20px;box-shadow:0 8px 26px #183e6910;color:#223a52;line-height:1.45;font-size:15px;letter-spacing:-.012em;font-variant-numeric:tabular-nums}
+.welcome,.date,.tabs,.filters,.actions{display:flex;align-items:center;justify-content:space-between}
+.welcome{font-size:1.23em;font-weight:690;letter-spacing:-.025em}
+.date{margin:.85em 0 .6em;font-weight:600}
+.date span{font-size:1.4em;color:#2372ba;line-height:1}
+.week{display:grid;grid-template-columns:repeat(7,1fr);justify-items:center;align-items:center}
+.days{font-size:.84em;color:var(--muted);margin-bottom:.38em}
+.dates{font-weight:550}
+.dates span:last-child{color:#fff;background:#237bd0;border-radius:.72em;padding:.35em}
+.filters{margin:1.2em 0 .8em;gap:.25em;font-size:.86em}
+.filters span,.actions span{background:var(--tint);color:var(--blue);flex:1 1 auto;padding:.44em .1em;text-align:center;border-radius:7px;white-space:nowrap}
+.filters span:first-child{background:#1b70c3;color:#fff}
+.label{font-size:.78em;color:var(--muted);font-weight:690;letter-spacing:.075em;margin:1.2em 0 .4em}
+.time,.check{padding:.32em 0}
+.time span{display:inline-block;width:3.64em;color:var(--muted);font-weight:550}
+.window{padding:.65em .5em;border-radius:8px;margin:.7em 0;font-weight:550;font-size:.94em;background:#e4f7f0;color:#0f674f;text-align:center}
+.label span,.check span{float:right;color:var(--muted);letter-spacing:0}
+.done{color:#687e92}
+.ruler{overflow:hidden;color:#c6d9e8;white-space:nowrap;text-align:center;margin:.3em 0;font-size:1em;line-height:1.15;letter-spacing:-.1em}
+.tabs{font-size:.9em;color:var(--muted);font-weight:550}
+.tabs span:first-child{color:var(--blue)}
+.tabs span:last-child{font-size:1.2em;background:#1879d2;color:white;border-radius:50%;width:1.7em;height:1.7em;line-height:1.7em;text-align:center}
+.shopping{padding-bottom:20px}
+.shopping .welcome,.who{margin-bottom:.75em}
+.who{font-weight:620;margin-top:1em}
+.actions{gap:.44em;margin-top:.48em;font-size:.92em}
+.actions span{flex:1 1 0;padding:.6em 0}
+.actions:last-child span:last-child{background:#f2f4f7;color:#52637a}
+.flow{background:#f3f8fd;border-radius:17px;padding:1.3em;margin:1.35em 0;text-align:center;line-height:1.35;font-size:.93em;font-weight:550}
+.step{margin:auto;max-width:23em;background:white;color:var(--ink);border:1px solid #d6e2ee;padding:.57em .8em;border-radius:10px}
+.step:last-child{background:#dff5ee;color:#176b58;border-color:#ccece1}
+.arrow{color:#2177c7;font-size:1.25em}
+@media(max-width:800px){
+body{font-size:16px}
+th,td{padding:11px 12px}
+.servers th,.servers td{padding:10px 8px}
+.showcase,.task-demo{grid-template-columns:minmax(0,1fr);row-gap:1.15em}
+.showcase .calendar{grid-area:auto}
+.showcase>div:first-child{padding-top:0}
+.showcase p{margin-bottom:0}
+.showcase{grid-template-rows:auto;padding:1.4em}
+.task-demo{gap:1.6em}
+}
+@media(max-width:650px){
+.head,main{width:90%}
+.head{padding:34px 0}
+h1{font-size:clamp(30px,7vw,40px);max-width:76%}
+.head svg{width:29%;right:0}
+h2{font-size:clamp(23px,5.9vw,28px);gap:.33em}
+h3{font-size:21px}
+.showcase{padding:0;background:none}
+.table-wrap{border-radius:11px}
+th,td{padding:10px;font-size:14.5px;line-height:1.45;overflow-wrap:anywhere;hyphens:auto}
+.servers table,.servers thead,.servers tbody{display:block}
+.servers tr{display:grid;grid-template-columns:1fr 1fr;gap:3px 8px;align-items:center;padding:11px 12px;border-top:1px solid var(--line)}
+.servers thead tr{background:#eaf3fb;border-top:0}
+.servers th,.servers td{border:0;background:none!important;padding:0;white-space:normal!important}
+.servers tr:nth-child(even){background:#f8fafc}
+.servers tr>:nth-child(even){text-align:right}
+.servers tr>:nth-child(2){font-size:.85em}
+.servers tr>:nth-child(3){font-size:.87em}
+.servers tr>:nth-child(4){font-weight:600}
+.closing{padding:1em 1.1em}
+.flow{padding:1em}
+}
+@media(max-width:422px){
+.example{font-size:clamp(12.2px,3.78vw,15px);padding:1.15em 1em}
+th,td{font-size:clamp(13px,3.6vw,14.5px);padding:10px 8px}
+.head svg{width:30%}
+h1{font-size:clamp(27px,7.4vw,31px);max-width:73%}
+}
+@media print{
+@page{size:A4;margin:16mm}
+body{font-size:10.5pt;line-height:1.42;print-color-adjust:exact;-webkit-print-color-adjust:exact}
+.head,main{width:100%}
+.head{padding:20px 0}
+h1{font-size:28pt}
+h2{font-size:19pt}
+h3{font-size:14pt}
+.head svg{width:155px}
+h1,h2,h3{break-after:avoid}
+section{padding:20px 0}
+section+section{break-before:page}
+.table-wrap{overflow:visible}
+.example,.flow,.closing,tr,li,.showcase,.task-demo{break-inside:avoid}
+.showcase,.task-demo{display:grid;grid-template-columns:1fr 320px;padding:12px;gap:16px}
+.task-demo{grid-template-columns:320px 1fr}
+.showcase .calendar{grid-column:2;grid-row:1/3}
+.example{font-size:12px;box-shadow:none;padding:14px}
+th,td{padding:7px 10px}
+a{color:inherit;text-decoration:none}
+}
+
+.jump{display:inline-flex;align-items:center;margin-top:1.35rem;gap:.45rem;color:#125c9d;font-size:.94rem;font-weight:600;letter-spacing:0}
+.jump:after{content:"↓";text-decoration:none}
+.titleblock{position:relative;z-index:1}
+#s6{scroll-margin-top:12px}
+#s6 ol{padding-left:1.3em;margin:0 0 1.4em}
+#s6 ol li{padding-left:.4em;margin-bottom:.9em}
+#s6 ol li::marker{font-weight:700;color:#1967ae}
+#s6 code{font-size:.87em;overflow-wrap:anywhere;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+#s6 .tree{padding:1.4rem 1.6rem;border:1px solid #d5e5f3;color:#23486c;background:linear-gradient(125deg,#f3f8ff,#effaf9);border-radius:16px;break-inside:avoid}
+#s6 .tree code{background:none;padding:0;line-height:1.53}
+.tree b{color:#075eb5}
+.guide{margin:0 0 .72em;border:1px solid #d6e5f2;border-radius:12px;overflow:hidden}
+.guide summary{cursor:pointer;background:#f4f9ff;padding:1em 1.1em;color:var(--blue);font-weight:630;line-height:1.4}
+.guide summary:hover{background:#e8f4ff}
+.guide summary:focus-visible{outline:2px solid #1877d0;outline-offset:-3px}
+.guide summary span{display:block;color:#385874;font-size:.92em;font-weight:430;margin-left:1.2em;margin-top:.25em}
+.guide .inside{padding:1.25em}
+.guide pre{white-space:pre-wrap;overflow-wrap:anywhere;color:#283e58;font: .9em/1.53 ui-monospace,Menlo,monospace;margin:0 0 1.25em}
+.guide a{color:white;background:#1262b5;border-radius:8px;display:inline-block;font-size:.88em;text-decoration:none;padding:.6em 1em;font-weight:560}
+.guide a:hover{background:#064c99}
+#s6>p:last-child{padding:1.1em 1.3em;background:#ecf9f4;border-left:4px solid #38997c;border-radius:0 12px 12px 0}
+@media(max-width:650px){.titleblock{width:100%}.head svg{top:43%}.jump{font-size:14px}#s6 .tree{padding:1.1em 1em;font-size:15px}.guide summary,.guide .inside{padding:.91em}.guide pre{font-size:.82em}}
+@media print{.jump,.guide a{display:none}.guide{break-inside:avoid}.guide pre{font-size:9pt}}
+.titleblock{max-width:70%}
+.section-links{display:flex;flex-wrap:wrap;gap:.45rem .8rem;line-height:1.55;margin-top:1.35rem;font-size:15px}
+.section-links a{font-weight:550;letter-spacing:0}
+.section-links a:first-child{width:100%;color:#44647e;font-weight:450;text-decoration:none}
+#input,section{scroll-margin-top:12px}
+.inputs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin:1.2em 0}
+.inputs>div{background:#edf6ff;border-radius:14px;padding:1.15em 1.3em}
+.inputs>div:last-child{background:#ebf8f4}
+.inputs strong{color:#145c9c;font-size:1.06em}
+.inputs>div:last-child strong{color:#136850}
+.inputs p{margin:.45em 0 0;line-height:1.56;font-size:.95em}
+#s2 ol{padding-left:1.25em}
+#s2 ol li::marker{font-weight:bold;color:var(--blue)}
+@media(max-width:700px){.titleblock{max-width:100%}.head svg{width:28%;top:24%}.titleblock h1{max-width:71%}.section-links{gap:.4em 1.1em;font-size:14px}.inputs{grid-template-columns:minmax(0,1fr);gap:10px}.inputs>div{padding:1em}.budget td:nth-child(2){white-space:normal;width:40%}}
+@media print{.section-links a:not(:first-child){display:none}.inputs{break-inside:avoid}.head svg{top:50%}}
+
+</style>
+</head>
+<body>
+<header><div class="head"><div class="titleblock"><h1>Семейный помощник <span>в Telegram</span></h1>
+<nav class="section-links" aria-label="Разделы"><a href="#s1">Версия 4 · 15 декабря 2026 года</a> <a href="#input">Голос и текст</a> <a href="#s3">Календарь</a> <a href="#s4">Задачи</a> <a href="#s5">Стек и бюджет</a> <a href="#s6" class="jumpgit">Git и AGENTS.md</a> <a href="#s7">Этапы</a></nav></div><svg viewBox="0 0 310 225" width="310" height="225" aria-hidden="true" focusable="false">
+<defs><linearGradient id="fold" x1="0%" y1="0%" x2="95%" y2="100%"><stop stop-color="#6ED3FD"/><stop offset="1" stop-color="#2381EF"/></linearGradient></defs>
+<path d="M1 175C58 208 145 179 112 139C79 98 18 204 100 204Q156 204 192 127" fill="none" stroke="#699ed2" stroke-width="2.6" stroke-dasharray="3 8" stroke-linecap="round"/>
+<g transform="rotate(6 210 103)">
+<path d="M107 97L287 19Q292 17 291 23L263 181Q262 187 257 184L171 121L109 103Q101 101 107 97Z" fill="url(#fold)"/>
+<path d="M171 121L276 36L190 135L181 164Z" fill="#c7edff"/>
+<path d="M181 164L190 135L209 149Z" fill="#1464bc"/>
+<path d="M155 116L276 36L171 121L181 164L176 160Z" fill="#fff"/>
+</g>
+<path d="M135 37h15m-7.5-7.5v15M286 196h13m-6.5-6.5v13" stroke="#3dbca9" stroke-width="3" stroke-linecap="round"/><circle cx="89" cy="73" r="4" fill="#e7ac41"/>
+</svg></div></header>
+<main>
+
+<section id="s1"><h2><span>1.</span> Концепция</h2>
+<p><strong>Один Telegram-бот и общее мини-приложение для двоих.</strong> Каждый может посмотреть планы другого, найти свободное время и распределить бытовые дела. Можно просто отправить голосовое, надиктовать текст или написать сообщение.</p>
+<p>Пользоваться помощником можно тремя способами.</p>
+<ul>
+<li><strong>Личный чат с ботом</strong> — голосовые сообщения, текст, поручения и вопросы.</li>
+<li><strong>Семейная группа</strong> — совместное планирование через обращения к боту и ответы на его сообщения.</li>
+<li><strong>Telegram Mini App</strong> — полноценный визуальный интерфейс, открывающийся по кнопке «Планы». <a target="_blank" rel="noopener noreferrer" href="https://core.telegram.org/bots/webapps">Telegram поддерживает такой формат приложений</a>.</li>
+</ul>
+<p>Календарь и задачи хранятся в приложении. Личные и совместные события видны на одной доске. Google Календарь и рабочая занятость из Outlook подключаются по желанию.</p>
+</section>
+<section id="s2"><h2><span>2.</span> Как это будет работать</h2>
+<div class="showcase"><div><h3>Главный экран</h3>
+<p>Пример того, что каждый из вас увидит при открытии приложения.</p></div>
+<div class="example calendar"><div class="welcome">Доброе утро, Алексей!                <span>⚙️</span></div>
+<div class="date"><span>‹</span>  Воскресенье, 13 декабря          <span>›</span></div>
+<div class="week days"><span>Пн</span>   <span>Вт</span>   <span>Ср</span>   <span>Чт</span>   <span>Пт</span>   <span>Сб</span>   <span>Вс</span></div>
+<div class="week dates"><span>7</span>    <span>8</span>    <span>9</span>   <span>10</span>   <span>11</span>   <span>12</span>  <span>[13]</span></div>
+<div class="filters"><span>[ Все ]</span> <span>[ Мои ]</span> <span>[ Жена ]</span> <span>[ Вместе ]</span></div>
+<div class="label">СЕГОДНЯ</div>
+<div class="time"><span>10:00</span>  🔵 Тренировка</div>
+<div class="time"><span>12:00</span>  🟣 Маникюр</div>
+<div class="time"><span>14:00</span>  🔵 Занят · Работа</div>
+<div class="time"><span>17:00</span>  🟢 Прогулка вместе</div>
+<div class="time"><span>19:00</span>  🟠 Кино · Ждёт ответа</div>
+<div class="window">✨ Вы оба свободны с 15:00 до 17:00</div>
+<div class="label">ЗАДАЧИ                          <span>2/5</span></div>
+<div class="check">☐ Купить продукты               <span>3/7</span></div>
+<div class="check">☐ Забрать заказ</div>
+<div class="check done">☑ Оплатить интернет</div>
+<div class="ruler">──────────────────────────────────</div>
+<div class="tabs"><span>Сегодня</span>   <span>Календарь</span>   <span>Задачи</span>    <span>＋</span></div></div>
+<div><p>Цвет обозначает принадлежность события. Доступны представления дня, недели и месяца, фильтры по участникам и источникам календарей.</p></div></div>
+<h3>Голосовой помощник</h3>
+<div class="table-wrap voice"><table>
+<thead>
+<tr>
+<th>Что говорим боту</th>
+<th>Что он делает</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>«Завтра в три у меня стоматолог»</td>
+<td>Готовит личную встречу</td>
+</tr>
+<tr>
+<td>«Когда мы оба свободны в субботу на два часа?»</td>
+<td>Находит подходящие интервалы</td>
+</tr>
+<tr>
+<td>«Давай в пятницу в восемь сходим в кино»</td>
+<td>Проверяет оба расписания и предлагает создать встречу</td>
+</tr>
+<tr>
+<td>«Купи молоко, хлеб, яйца и два килограмма яблок»</td>
+<td>Создаёт черновик задачи с чек-листом</td>
+</tr>
+<tr>
+<td>«Добавь ещё кофе к покупкам»</td>
+<td>Дополняет существующую задачу</td>
+</tr>
+<tr>
+<td>«Перенеси кино на воскресенье»</td>
+<td>Находит событие и проверяет новое время</td>
+</tr>
+<tr>
+<td>«Напомни мне три раза с интервалом в полчаса»</td>
+<td>Настраивает серию уведомлений</td>
+</tr>
+<tr>
+<td>«Что у жены завтра?»</td>
+<td>Показывает доступное расписание</td>
+</tr>
+</tbody></table></div>
+<p>Поддержать естественную русскую речь, относительные даты, несколько поручений в одном сообщении и уточняющие вопросы при неоднозначности. Перед сохранением показывать редактируемую карточку с распознанными данными.</p>
+<h3 id="input">Как бот принимает сообщения</h3>
+<div class="inputs">
+<div><strong>Текст и диктовка</strong><p>Если слова появились в поле ввода и вы отправили их как текст, бот сразу получает готовую фразу. Этот путь подходит и для диктовки с клавиатуры.</p></div>
+<div><strong>Обычное голосовое</strong><p>Вы записываете и отправляете голосовое как обычно. Бот сам скачивает запись из Telegram и распознаёт её через TinyASR на нашем VPS.</p></div>
+</div>
+
+<p><strong>Нажимать «Текст» после отправки не нужно.</strong> <a target="_blank" rel="noopener noreferrer" href="https://core.telegram.org/bots/api#voice">Bot API передаёт боту данные голосового сообщения</a>. Расшифровка, которую вы открываете в чате, остаётся в клиенте. <a target="_blank" rel="noopener noreferrer" href="https://core.telegram.org/method/messages.transcribeAudio">Метод расшифровки Telegram доступен только пользователям</a>.</p>
+<p>В личном чате можно сразу писать или диктовать. В семейной группе бот реагирует на адресованные ему команды и ответы на его сообщения, в том числе голосовые. Включить <a target="_blank" rel="noopener noreferrer" href="https://core.telegram.org/bots/faq#what-messages-will-my-bot-get">режим приватности бота</a> и оставить его обычным участником. Для привязки семьи оба супруга запускают бота в личке и подтверждают приглашение.</p>
+<h3>Как бот понимает просьбу</h3>
+<p>Например, жена отправляет голосовое «Купи завтра после работы два литра молока, хлеб и яблоки».</p>
+<ol>
+<li><strong>TinyASR</strong> превращает запись в текст. Если сообщение уже текстовое, этот шаг пропускается.</li>
+<li><strong>Языковая модель</strong> выделяет одну задачу, три пункта списка, количество молока и пожелание по времени.</li>
+<li><strong>Сервер на Rust</strong> показывает черновик с выбором «Мне», «Мужу» или «Вместе». Если нужно напоминание, уточняет, во сколько напомнить после работы.</li>
+<li><strong>После выбора исполнителя</strong> бот сохраняет задачу и отправляет уведомление. Оба видят один и тот же список покупок.</li>
+</ol>
+<p>В запросе «Когда мы оба свободны завтра на два часа?» модель определяет дату, длительность и участников. Свободные интервалы сервер находит по доступным календарям сам.</p>
+</section>
+<section id="s3"><h2><span>3.</span> Календарь и согласование встреч</h2>
+<h3>Правила совместных событий</h3>
+<div class="table-wrap rules"><table>
+<thead>
+<tr>
+<th>Ситуация</th>
+<th>Поведение</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Оба свободны, нажали «Назначить»</td>
+<td>Событие сразу появляется у обоих</td>
+</tr>
+<tr>
+<td>Оба свободны, нажали «Предложить»</td>
+<td>Второму приходит запрос. Через час без ответа встреча автоматически принимается</td>
+</tr>
+<tr>
+<td>До начала меньше часа, оба свободны</td>
+<td>Доступно только «Назначить»</td>
+</tr>
+<tr>
+<td>Есть пересечение</td>
+<td>Обязательно согласие обоих. Автор уже подтвердил, ждём второго</td>
+</tr>
+<tr>
+<td>Конфликт и ответа нет</td>
+<td>Через час одно напоминание, к началу несогласованное предложение снимается</td>
+</tr>
+<tr>
+<td>Во время ожидания появился конфликт</td>
+<td>Автопринятие отключается, требуется явное согласие</td>
+</tr>
+<tr>
+<td>Второй отклонил встречу</td>
+<td>Автор получает уведомление и варианты другого времени</td>
+</tr>
+</tbody></table></div>
+<p>Ожидающие предложения видны на общей доске и учитываются при поиске свободного времени. При переносе события согласование запускается заново.</p>
+<p>При пересечении подтверждение второго участника обязательно, даже если до начала меньше часа. Если встреча начинается раньше, чем наступает время напоминания, бот снимает неподтверждённое предложение к началу встречи без запоздалого напоминания.</p>
+<p>Личные события по умолчанию видны друг другу с подробностями. Для приватных событий отображается только интервал «Занят». Менять личную встречу может её владелец, совместную — оба участника с соблюдением правил согласования.</p>
+<h3>Рабочий Outlook</h3>
+<p>Это самая важная техническая неопределённость проекта.</p>
+<p>Предлагаю следующую схему при условии, что правила компании разрешают передачу занятости.</p>
+<div class="flow"><div class="step">Рабочий Outlook / Exchange</div>
+<div class="arrow">↓</div>
+<div class="step">Календарь Apple на рабочем Mac</div>
+<div class="arrow">↓</div>
+<div class="step">Небольшое локальное приложение</div>
+<div class="arrow">↓</div>
+<div class="step">Только интервалы занятости</div>
+<div class="arrow">↓</div>
+<div class="step">Семейный календарь</div></div>
+<ul>
+<li>Проверить доступность синхронизации корпоративного календаря с macOS.</li>
+<li>При наличии разрешения реализовать локальное приложение на Swift через <a target="_blank" rel="noopener noreferrer" href="https://developer.apple.com/documentation/eventkit/accessing-the-event-store">Apple EventKit</a>. Для чтения macOS требует полного разрешения на календари, поэтому приложение будет обрабатывать только выбранный рабочий календарь.</li>
+<li>Каждые пять минут обновлять занятость на ближайшие 30 дней. Исключить названия встреч, участников, описания и ссылки.</li>
+<li>Показывать время последней синхронизации. Если данные устарели, предупреждать при планировании и отключать автоматическое согласование на основании неподтверждённой занятости.</li>
+<li>Запасной вариант — разрешённая выгрузка <code>.ics</code> с локальным извлечением интервалов. Если выгрузка запрещена, оставить ручное указание рабочего графика.</li>
+</ul>
+<h3>Google Календарь супруги</h3>
+<p>Предусмотреть опциональное подключение через <a target="_blank" rel="noopener noreferrer" href="https://developers.google.com/workspace/calendar/api/auth">Google Calendar API</a>.</p>
+<p>В первой версии читать существующие встречи и учитывать изменения. Новые планы сохранять в Telegram. Возможность двусторонней синхронизации вынести в следующий этап.</p>
+</section>
+<section id="s4"><h2><span>4.</span> Задачи и напоминания</h2>
+<p>После голосового сообщения о покупке продуктов бот покажет карточку.</p>
+<div class="task-demo"><div class="example shopping"><div class="welcome">🛒 Купить продукты</div>
+<div class="check">☐ Молоко</div>
+<div class="check">☐ Хлеб</div>
+<div class="check">☐ Яйца</div>
+<div class="check">☐ Яблоки — 2 кг</div>
+<div class="who">Кому назначить?</div>
+<div class="actions"><span>[ Мне ]</span>  <span>[ Мужу ]</span>  <span>[ Вместе ]</span></div>
+<div class="actions"><span>[ Добавить срок ]</span>  <span>[ Напоминание ]</span></div>
+<div class="actions"><span>[ Изменить ]</span>       <span>[ Отмена ]</span></div></div>
+<ul>
+<li>Всегда уточнять исполнителя при создании задачи.</li>
+<li>Поддержать описание, чек-листы, сроки, приоритет, повторяющиеся задачи и комментарии.</li>
+<li>Предусмотреть статусы «К выполнению», «В работе», «Готово».</li>
+<li>Позволить обоим отмечать пункты общего списка с обновлением на втором устройстве.</li>
+<li>Показывать задачи со сроком в календаре, не занимая время встречи автоматически.</li>
+</ul></div>
+<p><strong>Уведомления</strong> настраиваются отдельно для каждого пользователя.</p>
+<ul>
+<li>Утренняя сводка событий и задач по умолчанию в 09:00.</li>
+<li>Напоминание за 30 минут до встречи и к сроку задачи.</li>
+<li>Произвольные напоминания голосом или текстом, включая несколько повторов с заданным интервалом.</li>
+<li>Кнопки «Готово», «Напомнить позже», «Перенести».</li>
+<li>Остановка повторных напоминаний после выполнения или отмены.</li>
+<li>Возможность отключить стандартные уведомления и оставить только запрошенные вручную.</li>
+</ul>
+</section>
+<section id="s5"><h2><span>5.</span> Техническая реализация и стоимость</h2>
+<h3>Архитектура</h3>
+<p>Объединить бота и HTTP API в одном приложении на <strong>Rust</strong>. Один сервер проверяет права доступа, ищет свободное время и применяет правила согласования для чата и Mini App.</p>
+<div class="table-wrap stack"><table>
+<thead>
+<tr>
+<th>Компонент</th>
+<th>Выбор для первой версии</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Telegram-бот</td>
+<td>Rust, Teloxide</td>
+</tr>
+<tr>
+<td>HTTP API</td>
+<td>Axum, Tokio</td>
+</tr>
+<tr>
+<td>Mini App</td>
+<td>React, TypeScript, Vite</td>
+</tr>
+<tr>
+<td>База данных</td>
+<td>PostgreSQL, SQLx</td>
+</tr>
+<tr>
+<td>Подготовка голосовых</td>
+<td>FFmpeg, монофонический PCM 16 кГц</td>
+</tr>
+<tr>
+<td>Распознавание речи</td>
+<td><a target="_blank" rel="noopener noreferrer" href="https://github.com/dkaraush/tinyasr">TinyASR</a>, модель <code>en-ru-uk</code> на процессоре VPS</td>
+</tr>
+<tr>
+<td>Разбор смысла</td>
+<td>Первый кандидат для теста — <a target="_blank" rel="noopener noreferrer" href="https://api-docs.deepseek.com/quick_start/pricing/">DeepSeek Flash</a> через API, модель <code>deepseek-flash</code></td>
+</tr>
+<tr>
+<td>Локальная альтернатива</td>
+<td><a target="_blank" rel="noopener noreferrer" href="https://huggingface.co/unsloth/Qwen3.5-4B-GGUF/tree/main">Qwen 3.5 4B</a> через llama.cpp на отдельной машине для сравнения</td>
+</tr>
+<tr>
+<td>Напоминания и согласования</td>
+<td>Фоновые задания с очередью в PostgreSQL</td>
+</tr>
+<tr>
+<td>Развёртывание</td>
+<td>Docker Compose, Caddy, HTTPS</td>
+</tr>
+<tr>
+<td>Рабочий Mac</td>
+<td>Отдельный модуль Swift + EventKit при разрешённом доступе</td>
+</tr>
+</tbody></table></div>
+<h3>Как выбрать модель для первой версии</h3>
+<p>Сначала протестировать <strong>DeepSeek Flash</strong> на вымышленных русскоязычных примерах. Использовать <a target="_blank" rel="noopener noreferrer" href="https://api-docs.deepseek.com/guides/json_mode/">ответ в формате JSON</a> с проверкой полей в Rust. Для коротких команд <a target="_blank" rel="noopener noreferrer" href="https://api-docs.deepseek.com/guides/thinking_mode">отключить режим рассуждений</a>. Если ответ пустой, некорректный или неоднозначный, предложить уточнение или ручной ввод.</p>
+<p>Если важно обрабатывать текст на своём оборудовании, прогнать те же примеры локально на <strong>Qwen 3.5 4B</strong>. Сравнить правильность дат, времени, количества товаров и разделения нескольких поручений, а также задержку ответа и расход памяти. Решение о модели для постоянной работы принять по результатам проверки.</p>
+<h3>Где обрабатываются данные</h3>
+<ul>
+<li><strong>На VPS</strong> загрузить модель распознавания один раз при запуске. Обрабатывать записи в отдельной очереди, чтобы бот оставался доступным во время расшифровки. Удалять временные аудиофайлы с VPS и при успехе, и при ошибке.</li>
+<li><strong>При выборе DeepSeek</strong> отправлять текст обращения, включая расшифровку голосового, и минимум контекста для разбора даты и времени. Аудио, историю чатов и содержимое календарей в запрос не включать.</li>
+<li><strong>В локальном режиме</strong> обрабатывать текст на своём оборудовании. При сбое не пересылать запросы другим провайдерам автоматически.</li>
+<li><strong>В приложении</strong> проверять ответ модели, права пользователя и доступность времени перед записью. Если фраза неоднозначна, уточнять детали. При ошибке распознавания предложить ввод текстом. При недоступности языковой модели оставить ручные формы Mini App.</li>
+</ul>
+<p>Хранить данные каждой семьи отдельно. Связывать события, поручения и приглашения с семейным пространством и его участниками. Такая структура позволит позже добавить родственников или подключить другие семьи.</p>
+<p>Распознавание и разбор смысла оформить как два заменяемых модуля с независимыми тестами. Зафиксировать версии TinyASR и весов, контрольные суммы и <a target="_blank" rel="noopener noreferrer" href="https://github.com/dkaraush/tinyasr#license">лицензию библиотеки и моделей</a> в документации проекта.</p>
+<h3>Выбор VPS</h3>
+<p>Для первой проверки взять VPS с двумя виртуальными ядрами, 2 ГБ оперативной памяти и 40 ГБ SSD. Проверить доступные инструкции процессора, в том числе AVX2. Распознавание речи работает на VPS. Эта конфигурация рассчитана на разбор текста через API. Для размещения локальной языковой модели потребуется отдельно оценить ресурсы.</p>
+<p><strong>Проверка перед выбором тарифа.</strong> На 30–50 коротких голосовых обоих супругов оценить распознавание имён, дат, времени и количества покупок. Замерить время до появления карточки и пиковый расход памяти вместе с PostgreSQL. Отдельно проверить две одновременные записи и работу напоминаний под нагрузкой.</p>
+<p>Ориентиры по опубликованным тарифам на 13 декабря 2026 года.</p>
+<div class="table-wrap servers"><table>
+<thead>
+<tr>
+<th>Провайдер</th>
+<th>Регион</th>
+<th>CPU / RAM / SSD</th>
+<th align="right">В месяц</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><a target="_blank" rel="noopener noreferrer" href="https://vds.selectel.ru/ru/pricing.html">Selectel VDS</a></td>
+<td>Россия</td>
+<td>2 / 2 ГБ / 40 ГБ</td>
+<td align="right"><strong>800 ₽</strong></td>
+</tr>
+<tr>
+<td><a target="_blank" rel="noopener noreferrer" href="https://vds.selectel.ru/pdf/pricing_actual_ru.pdf">Selectel VDS</a></td>
+<td>Россия</td>
+<td>2 / 4 ГБ / 60 ГБ</td>
+<td align="right">1 600 ₽</td>
+</tr>
+<tr>
+<td><a target="_blank" rel="noopener noreferrer" href="https://www.reg.ru/vps/">Рег.ру</a></td>
+<td>Россия</td>
+<td>2 / 2 ГБ / 40 ГБ</td>
+<td align="right">1 382 ₽</td>
+</tr>
+<tr>
+<td><a target="_blank" rel="noopener noreferrer" href="https://timeweb.cloud/services/vds-vps">Timeweb Cloud</a></td>
+<td>Россия, Москва, Ultra</td>
+<td>2 / 2 ГБ / 40 ГБ</td>
+<td align="right">3 960 ₽</td>
+</tr>
+<tr>
+<td><a target="_blank" rel="noopener noreferrer" href="https://docs.hetzner.com/general/infrastructure-and-availability/price-adjustment/">Hetzner CX23</a></td>
+<td>Германия / Финляндия</td>
+<td>2 / 4 ГБ / 40 ГБ</td>
+<td align="right"><strong>5,49 €</strong></td>
+</tr>
+<tr>
+<td><a target="_blank" rel="noopener noreferrer" href="https://www.digitalocean.com/pricing/droplets">DigitalOcean</a></td>
+<td>Европа</td>
+<td>2 / 2 ГБ / 60 ГБ</td>
+<td align="right">18 $</td>
+</tr>
+</tbody></table></div>
+<p><strong>Кандидат для проверки — Selectel за 800 ₽.</strong> Зарубежная альтернатива — Hetzner CX23, если доступна регистрация и оплата. У Hetzner дополнительно оплачивается <a target="_blank" rel="noopener noreferrer" href="https://docs.hetzner.com/general/infrastructure-and-availability/ipv4-pricing/">IPv4 за 0,50 € в месяц</a>, цены указаны без НДС.</p>
+<p>Перед окончательным выбором проверить доступность Telegram Bot API, загрузку Mini App с ваших телефонов, итоговую стоимость IP-адреса и резервного копирования.</p>
+<h3>Примерный ежемесячный бюджет</h3>
+<p>Расчёт для варианта с DeepSeek Flash. Предполагаем 30 запросов в день на двоих, 30 дней в месяце, 800 входящих и 200 исходящих токенов на запрос. Кеширование и повторные запросы в расчёт не входят.</p>
+<div class="table-wrap budget"><table>
+<thead>
+<tr>
+<th>Расход</th>
+<th align="right">В месяц</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><a target="_blank" rel="noopener noreferrer" href="https://vds.selectel.ru/ru/pricing.html">VPS Selectel</a> с 2 ГБ памяти</td>
+<td align="right">800 ₽</td>
+</tr>
+<tr>
+<td>TinyASR на этом же VPS</td>
+<td align="right">0 ₽</td>
+</tr>
+<tr>
+<td><a target="_blank" rel="noopener noreferrer" href="https://api-docs.deepseek.com/quick_start/pricing/">DeepSeek Flash</a> · 900 запросов</td>
+<td align="right">$0,22–0,43</td>
+</tr>
+<tr>
+<td><strong>Итого</strong></td>
+<td align="right"><strong>800 ₽ + $0,22–0,43</strong></td>
+</tr>
+</tbody></table></div>
+<p>По тарифам на 14 декабря 2026 года результат зависит от времени запросов. При таких условиях <strong>$2 хватит примерно на 4 100–8 300 запросов</strong>. Реальный расход зависит от длины текста и ответа. Плата за VPS, домен и резервные копии списывается отдельно от баланса API.</p>
+<p>Если для бота и TinyASR потребуется VPS с 4 ГБ памяти, вместо 800 ₽ заложить 1 600 ₽ за сервер. Оба расчёта предполагают, что Qwen размещается отдельно только для эксперимента.</p>
+</section>
+<section id="s6"><h2><span>6.</span> Git и инструкции для разработки</h2>
+<p><strong>Этап 0. Создать один Git-репозиторий с папками <code>backend/</code> и <code>frontend/</code>.</strong> Бот и сервер используют одни правила планирования. У Telegram Mini App свои компоненты, сборка и проверки. В одном репозитории можно менять все три части одной правкой.</p>
+<p>Например, если во время ожидания ответа появилось пересечение, сервер должен отменить автопринятие. В той же ветке меняем описание API, кнопку в Mini App и тесты. Тогда обе части приложения одинаково трактуют статус встречи.</p>
+<p><strong>Работа с Git.</strong> Основная папка всегда на <code>develop</code>. Перед каждой новой задачей обновить <code>develop</code>, затем создать отдельный worktree с новой веткой. После проверок отправить ветку в <code>origin</code> и открыть MR в <code>develop</code>.</p>
+<h3>Структура репозитория</h3>
+<pre class="tree"><code>family-assistant/
+├── <b>AGENTS.md</b>
+├── README.md
+├── .gitignore
+├── .env.example
+├── Makefile
+├── compose.yaml
+├── contracts/
+│   └── openapi.yaml
+├── backend/
+│   ├── <b>AGENTS.md</b>
+│   ├── Cargo.toml
+│   ├── src/
+│   ├── migrations/
+│   └── tests/
+└── frontend/
+    ├── <b>AGENTS.md</b>
+    ├── package.json
+    ├── src/
+    └── tests/</code></pre>
+<h3>Три файла AGENTS.md</h3>
+<p>Корневой файл задаёт общие правила. Вложенные файлы содержат только инструкции для своей части проекта. Инструкции для интеграции с рабочим Mac добавим отдельно, когда появится код этого модуля.</p>
+<p><a target="_blank" rel="noopener noreferrer" href="https://learn.chatgpt.com/docs/agent-configuration/agents-md">Codex ищет инструкции от корня проекта до текущего рабочего каталога</a>. При запуске из корня вложенные файлы могут остаться непрочитанными. Поэтому первая инструкция в корне направляет агента к нужным файлам.</p>
+<p>В каждом блоке можно открыть и скачать шаблон для соответствующей папки.</p>
+<details class="guide"><summary>AGENTS.md<span> Обновление develop, новый worktree и ветка для каждой задачи, push и MR в develop.</span></summary>
+<div class="inside"><pre># Семейный помощник&#10;&#10;## Перед началом работы&#10;- Перед изменениями в `backend/` прочитай `backend/AGENTS.md`. Для `frontend/` прочитай `frontend/AGENTS.md`.&#10;- Для изменений API и задач, затрагивающих обе части, прочитай оба файла.&#10;- Команды `make` запускай из корня рабочего дерева задачи. Настройка окружения описана в `README.md`.&#10;&#10;## Git — одна задача, одна ветка, один MR&#10;&#10;Основная папка репозитория всегда остаётся на `develop`. В ней только обновляй `develop` и управляй рабочими деревьями. Все правки, сборки, тесты и коммиты выполняй в отдельном worktree задачи.&#10;&#10;### Перед каждой новой задачей&#10;&#10;1. В основной папке проверь путь, ветку и состояние через `git rev-parse --show-toplevel`, `git worktree list --porcelain` и `git status --short --branch`. Если открыта другая ветка или есть незакоммиченные изменения, сообщи об этом. Без явного согласия пользователя не переключай ветку и не убирай изменения.&#10;2. Обнови `develop` до начала работы. Выполни `git fetch origin`, затем `git merge --ff-only origin/develop`. Убедись, что `git rev-parse HEAD` и `git rev-parse origin/develop` совпадают. Если обновление не удалось или коммиты различаются, остановись и сообщи причину. Не создавай ветку от устаревшей базы.&#10;3. Выбери новое имя ветки и отдельный путь в `~/.codex/worktrees/&lt;задача&gt;/family-assistant`. Проверь, что путь свободен, ветка отсутствует локально и в `origin`, а путь и ветка не заняты другим worktree.&#10;4. Создай worktree и новую ветку от обновлённого `develop` одной командой `git worktree add -b &lt;ветка&gt; &lt;путь&gt; develop`. Перейди в созданную папку, проверь путь, привязку ветки и чистоту дерева. Только после этого начинай правки.&#10;&#10;### По завершении работы&#10;&#10;1. Проверь состав изменений через `git status` и `git diff`. Запусти проверки по инструкциям затронутых частей проекта. Добавь только файлы задачи, проверь `git diff --cached` и создай коммит в ветке задачи.&#10;2. Отправь ветку на сервер командой `git push -u origin &lt;ветка&gt;`. Напрямую в `develop` не пушь.&#10;3. Создай Merge Request (MR) из ветки задачи в `develop`. Опиши изменения и результаты проверок. Проверь исходную и целевую ветки MR, затем верни пользователю ссылку. Не выполняй слияние без отдельной просьбы.&#10;4. Если push или создание MR не удалось, сохрани ветку и worktree. Сообщи, что выполнено и что помешало завершить публикацию.&#10;&#10;При доработке того же MR продолжай в его ветке и worktree. Перед повторным использованием или удалением проверь точный путь, привязку ветки и чистоту дерева. Не удаляй дерево с изменениями и не отбрасывай чужие правки без явного согласия пользователя.&#10;&#10;## Общие правила&#10;- Храни секреты вне Git. В `.env.example` оставляй только названия переменных и безопасные примеры.&#10;- Для тестов используй вымышленные события и поручения. Не сохраняй в Git или логах токены, голосовые, расшифровки и рабочие календари.&#10;- При изменении API синхронно обнови `contracts/openapi.yaml`, обработчики, типы клиента и тесты. Проверь обе части одной командой `make check`.&#10;- Для локальных изменений выполни проверки из соответствующего `AGENTS.md`. Укажи, что проверено и что не удалось проверить.&#10;</pre>
+<a href="data:text/markdown;charset=utf-8,%23%20%D0%A1%D0%B5%D0%BC%D0%B5%D0%B9%D0%BD%D1%8B%D0%B9%20%D0%BF%D0%BE%D0%BC%D0%BE%D1%89%D0%BD%D0%B8%D0%BA%0A%0A%23%23%20%D0%9F%D0%B5%D1%80%D0%B5%D0%B4%20%D0%BD%D0%B0%D1%87%D0%B0%D0%BB%D0%BE%D0%BC%20%D1%80%D0%B0%D0%B1%D0%BE%D1%82%D1%8B%0A-%20%D0%9F%D0%B5%D1%80%D0%B5%D0%B4%20%D0%B8%D0%B7%D0%BC%D0%B5%D0%BD%D0%B5%D0%BD%D0%B8%D1%8F%D0%BC%D0%B8%20%D0%B2%20%60backend%2F%60%20%D0%BF%D1%80%D0%BE%D1%87%D0%B8%D1%82%D0%B0%D0%B9%20%60backend%2FAGENTS.md%60.%20%D0%94%D0%BB%D1%8F%20%60frontend%2F%60%20%D0%BF%D1%80%D0%BE%D1%87%D0%B8%D1%82%D0%B0%D0%B9%20%60frontend%2FAGENTS.md%60.%0A-%20%D0%94%D0%BB%D1%8F%20%D0%B8%D0%B7%D0%BC%D0%B5%D0%BD%D0%B5%D0%BD%D0%B8%D0%B9%20API%20%D0%B8%20%D0%B7%D0%B0%D0%B4%D0%B0%D1%87%2C%20%D0%B7%D0%B0%D1%82%D1%80%D0%B0%D0%B3%D0%B8%D0%B2%D0%B0%D1%8E%D1%89%D0%B8%D1%85%20%D0%BE%D0%B1%D0%B5%20%D1%87%D0%B0%D1%81%D1%82%D0%B8%2C%20%D0%BF%D1%80%D0%BE%D1%87%D0%B8%D1%82%D0%B0%D0%B9%20%D0%BE%D0%B1%D0%B0%20%D1%84%D0%B0%D0%B9%D0%BB%D0%B0.%0A-%20%D0%9A%D0%BE%D0%BC%D0%B0%D0%BD%D0%B4%D1%8B%20%60make%60%20%D0%B7%D0%B0%D0%BF%D1%83%D1%81%D0%BA%D0%B0%D0%B9%20%D0%B8%D0%B7%20%D0%BA%D0%BE%D1%80%D0%BD%D1%8F%20%D1%80%D0%B0%D0%B1%D0%BE%D1%87%D0%B5%D0%B3%D0%BE%20%D0%B4%D0%B5%D1%80%D0%B5%D0%B2%D0%B0%20%D0%B7%D0%B0%D0%B4%D0%B0%D1%87%D0%B8.%20%D0%9D%D0%B0%D1%81%D1%82%D1%80%D0%BE%D0%B9%D0%BA%D0%B0%20%D0%BE%D0%BA%D1%80%D1%83%D0%B6%D0%B5%D0%BD%D0%B8%D1%8F%20%D0%BE%D0%BF%D0%B8%D1%81%D0%B0%D0%BD%D0%B0%20%D0%B2%20%60README.md%60.%0A%0A%23%23%20Git%20%E2%80%94%20%D0%BE%D0%B4%D0%BD%D0%B0%20%D0%B7%D0%B0%D0%B4%D0%B0%D1%87%D0%B0%2C%20%D0%BE%D0%B4%D0%BD%D0%B0%20%D0%B2%D0%B5%D1%82%D0%BA%D0%B0%2C%20%D0%BE%D0%B4%D0%B8%D0%BD%20MR%0A%0A%D0%9E%D1%81%D0%BD%D0%BE%D0%B2%D0%BD%D0%B0%D1%8F%20%D0%BF%D0%B0%D0%BF%D0%BA%D0%B0%20%D1%80%D0%B5%D0%BF%D0%BE%D0%B7%D0%B8%D1%82%D0%BE%D1%80%D0%B8%D1%8F%20%D0%B2%D1%81%D0%B5%D0%B3%D0%B4%D0%B0%20%D0%BE%D1%81%D1%82%D0%B0%D1%91%D1%82%D1%81%D1%8F%20%D0%BD%D0%B0%20%60develop%60.%20%D0%92%20%D0%BD%D0%B5%D0%B9%20%D1%82%D0%BE%D0%BB%D1%8C%D0%BA%D0%BE%20%D0%BE%D0%B1%D0%BD%D0%BE%D0%B2%D0%BB%D1%8F%D0%B9%20%60develop%60%20%D0%B8%20%D1%83%D0%BF%D1%80%D0%B0%D0%B2%D0%BB%D1%8F%D0%B9%20%D1%80%D0%B0%D0%B1%D0%BE%D1%87%D0%B8%D0%BC%D0%B8%20%D0%B4%D0%B5%D1%80%D0%B5%D0%B2%D1%8C%D1%8F%D0%BC%D0%B8.%20%D0%92%D1%81%D0%B5%20%D0%BF%D1%80%D0%B0%D0%B2%D0%BA%D0%B8%2C%20%D1%81%D0%B1%D0%BE%D1%80%D0%BA%D0%B8%2C%20%D1%82%D0%B5%D1%81%D1%82%D1%8B%20%D0%B8%20%D0%BA%D0%BE%D0%BC%D0%BC%D0%B8%D1%82%D1%8B%20%D0%B2%D1%8B%D0%BF%D0%BE%D0%BB%D0%BD%D1%8F%D0%B9%20%D0%B2%20%D0%BE%D1%82%D0%B4%D0%B5%D0%BB%D1%8C%D0%BD%D0%BE%D0%BC%20worktree%20%D0%B7%D0%B0%D0%B4%D0%B0%D1%87%D0%B8.%0A%0A%23%23%23%20%D0%9F%D0%B5%D1%80%D0%B5%D0%B4%20%D0%BA%D0%B0%D0%B6%D0%B4%D0%BE%D0%B9%20%D0%BD%D0%BE%D0%B2%D0%BE%D0%B9%20%D0%B7%D0%B0%D0%B4%D0%B0%D1%87%D0%B5%D0%B9%0A%0A1.%20%D0%92%20%D0%BE%D1%81%D0%BD%D0%BE%D0%B2%D0%BD%D0%BE%D0%B9%20%D0%BF%D0%B0%D0%BF%D0%BA%D0%B5%20%D0%BF%D1%80%D0%BE%D0%B2%D0%B5%D1%80%D1%8C%20%D0%BF%D1%83%D1%82%D1%8C%2C%20%D0%B2%D0%B5%D1%82%D0%BA%D1%83%20%D0%B8%20%D1%81%D0%BE%D1%81%D1%82%D0%BE%D1%8F%D0%BD%D0%B8%D0%B5%20%D1%87%D0%B5%D1%80%D0%B5%D0%B7%20%60git%20rev-parse%20--show-toplevel%60%2C%20%60git%20worktree%20list%20--porcelain%60%20%D0%B8%20%60git%20status%20--short%20--branch%60.%20%D0%95%D1%81%D0%BB%D0%B8%20%D0%BE%D1%82%D0%BA%D1%80%D1%8B%D1%82%D0%B0%20%D0%B4%D1%80%D1%83%D0%B3%D0%B0%D1%8F%20%D0%B2%D0%B5%D1%82%D0%BA%D0%B0%20%D0%B8%D0%BB%D0%B8%20%D0%B5%D1%81%D1%82%D1%8C%20%D0%BD%D0%B5%D0%B7%D0%B0%D0%BA%D0%BE%D0%BC%D0%BC%D0%B8%D1%87%D0%B5%D0%BD%D0%BD%D1%8B%D0%B5%20%D0%B8%D0%B7%D0%BC%D0%B5%D0%BD%D0%B5%D0%BD%D0%B8%D1%8F%2C%20%D1%81%D0%BE%D0%BE%D0%B1%D1%89%D0%B8%20%D0%BE%D0%B1%20%D1%8D%D1%82%D0%BE%D0%BC.%20%D0%91%D0%B5%D0%B7%20%D1%8F%D0%B2%D0%BD%D0%BE%D0%B3%D0%BE%20%D1%81%D0%BE%D0%B3%D0%BB%D0%B0%D1%81%D0%B8%D1%8F%20%D0%BF%D0%BE%D0%BB%D1%8C%D0%B7%D0%BE%D0%B2%D0%B0%D1%82%D0%B5%D0%BB%D1%8F%20%D0%BD%D0%B5%20%D0%BF%D0%B5%D1%80%D0%B5%D0%BA%D0%BB%D1%8E%D1%87%D0%B0%D0%B9%20%D0%B2%D0%B5%D1%82%D0%BA%D1%83%20%D0%B8%20%D0%BD%D0%B5%20%D1%83%D0%B1%D0%B8%D1%80%D0%B0%D0%B9%20%D0%B8%D0%B7%D0%BC%D0%B5%D0%BD%D0%B5%D0%BD%D0%B8%D1%8F.%0A2.%20%D0%9E%D0%B1%D0%BD%D0%BE%D0%B2%D0%B8%20%60develop%60%20%D0%B4%D0%BE%20%D0%BD%D0%B0%D1%87%D0%B0%D0%BB%D0%B0%20%D1%80%D0%B0%D0%B1%D0%BE%D1%82%D1%8B.%20%D0%92%D1%8B%D0%BF%D0%BE%D0%BB%D0%BD%D0%B8%20%60git%20fetch%20origin%60%2C%20%D0%B7%D0%B0%D1%82%D0%B5%D0%BC%20%60git%20merge%20--ff-only%20origin%2Fdevelop%60.%20%D0%A3%D0%B1%D0%B5%D0%B4%D0%B8%D1%81%D1%8C%2C%20%D1%87%D1%82%D0%BE%20%60git%20rev-parse%20HEAD%60%20%D0%B8%20%60git%20rev-parse%20origin%2Fdevelop%60%20%D1%81%D0%BE%D0%B2%D0%BF%D0%B0%D0%B4%D0%B0%D1%8E%D1%82.%20%D0%95%D1%81%D0%BB%D0%B8%20%D0%BE%D0%B1%D0%BD%D0%BE%D0%B2%D0%BB%D0%B5%D0%BD%D0%B8%D0%B5%20%D0%BD%D0%B5%20%D1%83%D0%B4%D0%B0%D0%BB%D0%BE%D1%81%D1%8C%20%D0%B8%D0%BB%D0%B8%20%D0%BA%D0%BE%D0%BC%D0%BC%D0%B8%D1%82%D1%8B%20%D1%80%D0%B0%D0%B7%D0%BB%D0%B8%D1%87%D0%B0%D1%8E%D1%82%D1%81%D1%8F%2C%20%D0%BE%D1%81%D1%82%D0%B0%D0%BD%D0%BE%D0%B2%D0%B8%D1%81%D1%8C%20%D0%B8%20%D1%81%D0%BE%D0%BE%D0%B1%D1%89%D0%B8%20%D0%BF%D1%80%D0%B8%D1%87%D0%B8%D0%BD%D1%83.%20%D0%9D%D0%B5%20%D1%81%D0%BE%D0%B7%D0%B4%D0%B0%D0%B2%D0%B0%D0%B9%20%D0%B2%D0%B5%D1%82%D0%BA%D1%83%20%D0%BE%D1%82%20%D1%83%D1%81%D1%82%D0%B0%D1%80%D0%B5%D0%B2%D1%88%D0%B5%D0%B9%20%D0%B1%D0%B0%D0%B7%D1%8B.%0A3.%20%D0%92%D1%8B%D0%B1%D0%B5%D1%80%D0%B8%20%D0%BD%D0%BE%D0%B2%D0%BE%D0%B5%20%D0%B8%D0%BC%D1%8F%20%D0%B2%D0%B5%D1%82%D0%BA%D0%B8%20%D0%B8%20%D0%BE%D1%82%D0%B4%D0%B5%D0%BB%D1%8C%D0%BD%D1%8B%D0%B9%20%D0%BF%D1%83%D1%82%D1%8C%20%D0%B2%20%60~%2F.codex%2Fworktrees%2F%3C%D0%B7%D0%B0%D0%B4%D0%B0%D1%87%D0%B0%3E%2Ffamily-assistant%60.%20%D0%9F%D1%80%D0%BE%D0%B2%D0%B5%D1%80%D1%8C%2C%20%D1%87%D1%82%D0%BE%20%D0%BF%D1%83%D1%82%D1%8C%20%D1%81%D0%B2%D0%BE%D0%B1%D0%BE%D0%B4%D0%B5%D0%BD%2C%20%D0%B2%D0%B5%D1%82%D0%BA%D0%B0%20%D0%BE%D1%82%D1%81%D1%83%D1%82%D1%81%D1%82%D0%B2%D1%83%D0%B5%D1%82%20%D0%BB%D0%BE%D0%BA%D0%B0%D0%BB%D1%8C%D0%BD%D0%BE%20%D0%B8%20%D0%B2%20%60origin%60%2C%20%D0%B0%20%D0%BF%D1%83%D1%82%D1%8C%20%D0%B8%20%D0%B2%D0%B5%D1%82%D0%BA%D0%B0%20%D0%BD%D0%B5%20%D0%B7%D0%B0%D0%BD%D1%8F%D1%82%D1%8B%20%D0%B4%D1%80%D1%83%D0%B3%D0%B8%D0%BC%20worktree.%0A4.%20%D0%A1%D0%BE%D0%B7%D0%B4%D0%B0%D0%B9%20worktree%20%D0%B8%20%D0%BD%D0%BE%D0%B2%D1%83%D1%8E%20%D0%B2%D0%B5%D1%82%D0%BA%D1%83%20%D0%BE%D1%82%20%D0%BE%D0%B1%D0%BD%D0%BE%D0%B2%D0%BB%D1%91%D0%BD%D0%BD%D0%BE%D0%B3%D0%BE%20%60develop%60%20%D0%BE%D0%B4%D0%BD%D0%BE%D0%B9%20%D0%BA%D0%BE%D0%BC%D0%B0%D0%BD%D0%B4%D0%BE%D0%B9%20%60git%20worktree%20add%20-b%20%3C%D0%B2%D0%B5%D1%82%D0%BA%D0%B0%3E%20%3C%D0%BF%D1%83%D1%82%D1%8C%3E%20develop%60.%20%D0%9F%D0%B5%D1%80%D0%B5%D0%B9%D0%B4%D0%B8%20%D0%B2%20%D1%81%D0%BE%D0%B7%D0%B4%D0%B0%D0%BD%D0%BD%D1%83%D1%8E%20%D0%BF%D0%B0%D0%BF%D0%BA%D1%83%2C%20%D0%BF%D1%80%D0%BE%D0%B2%D0%B5%D1%80%D1%8C%20%D0%BF%D1%83%D1%82%D1%8C%2C%20%D0%BF%D1%80%D0%B8%D0%B2%D1%8F%D0%B7%D0%BA%D1%83%20%D0%B2%D0%B5%D1%82%D0%BA%D0%B8%20%D0%B8%20%D1%87%D0%B8%D1%81%D1%82%D0%BE%D1%82%D1%83%20%D0%B4%D0%B5%D1%80%D0%B5%D0%B2%D0%B0.%20%D0%A2%D0%BE%D0%BB%D1%8C%D0%BA%D0%BE%20%D0%BF%D0%BE%D1%81%D0%BB%D0%B5%20%D1%8D%D1%82%D0%BE%D0%B3%D0%BE%20%D0%BD%D0%B0%D1%87%D0%B8%D0%BD%D0%B0%D0%B9%20%D0%BF%D1%80%D0%B0%D0%B2%D0%BA%D0%B8.%0A%0A%23%23%23%20%D0%9F%D0%BE%20%D0%B7%D0%B0%D0%B2%D0%B5%D1%80%D1%88%D0%B5%D0%BD%D0%B8%D0%B8%20%D1%80%D0%B0%D0%B1%D0%BE%D1%82%D1%8B%0A%0A1.%20%D0%9F%D1%80%D0%BE%D0%B2%D0%B5%D1%80%D1%8C%20%D1%81%D0%BE%D1%81%D1%82%D0%B0%D0%B2%20%D0%B8%D0%B7%D0%BC%D0%B5%D0%BD%D0%B5%D0%BD%D0%B8%D0%B9%20%D1%87%D0%B5%D1%80%D0%B5%D0%B7%20%60git%20status%60%20%D0%B8%20%60git%20diff%60.%20%D0%97%D0%B0%D0%BF%D1%83%D1%81%D1%82%D0%B8%20%D0%BF%D1%80%D0%BE%D0%B2%D0%B5%D1%80%D0%BA%D0%B8%20%D0%BF%D0%BE%20%D0%B8%D0%BD%D1%81%D1%82%D1%80%D1%83%D0%BA%D1%86%D0%B8%D1%8F%D0%BC%20%D0%B7%D0%B0%D1%82%D1%80%D0%BE%D0%BD%D1%83%D1%82%D1%8B%D1%85%20%D1%87%D0%B0%D1%81%D1%82%D0%B5%D0%B9%20%D0%BF%D1%80%D0%BE%D0%B5%D0%BA%D1%82%D0%B0.%20%D0%94%D0%BE%D0%B1%D0%B0%D0%B2%D1%8C%20%D1%82%D0%BE%D0%BB%D1%8C%D0%BA%D0%BE%20%D1%84%D0%B0%D0%B9%D0%BB%D1%8B%20%D0%B7%D0%B0%D0%B4%D0%B0%D1%87%D0%B8%2C%20%D0%BF%D1%80%D0%BE%D0%B2%D0%B5%D1%80%D1%8C%20%60git%20diff%20--cached%60%20%D0%B8%20%D1%81%D0%BE%D0%B7%D0%B4%D0%B0%D0%B9%20%D0%BA%D0%BE%D0%BC%D0%BC%D0%B8%D1%82%20%D0%B2%20%D0%B2%D0%B5%D1%82%D0%BA%D0%B5%20%D0%B7%D0%B0%D0%B4%D0%B0%D1%87%D0%B8.%0A2.%20%D0%9E%D1%82%D0%BF%D1%80%D0%B0%D0%B2%D1%8C%20%D0%B2%D0%B5%D1%82%D0%BA%D1%83%20%D0%BD%D0%B0%20%D1%81%D0%B5%D1%80%D0%B2%D0%B5%D1%80%20%D0%BA%D0%BE%D0%BC%D0%B0%D0%BD%D0%B4%D0%BE%D0%B9%20%60git%20push%20-u%20origin%20%3C%D0%B2%D0%B5%D1%82%D0%BA%D0%B0%3E%60.%20%D0%9D%D0%B0%D0%BF%D1%80%D1%8F%D0%BC%D1%83%D1%8E%20%D0%B2%20%60develop%60%20%D0%BD%D0%B5%20%D0%BF%D1%83%D1%88%D1%8C.%0A3.%20%D0%A1%D0%BE%D0%B7%D0%B4%D0%B0%D0%B9%20Merge%20Request%20(MR)%20%D0%B8%D0%B7%20%D0%B2%D0%B5%D1%82%D0%BA%D0%B8%20%D0%B7%D0%B0%D0%B4%D0%B0%D1%87%D0%B8%20%D0%B2%20%60develop%60.%20%D0%9E%D0%BF%D0%B8%D1%88%D0%B8%20%D0%B8%D0%B7%D0%BC%D0%B5%D0%BD%D0%B5%D0%BD%D0%B8%D1%8F%20%D0%B8%20%D1%80%D0%B5%D0%B7%D1%83%D0%BB%D1%8C%D1%82%D0%B0%D1%82%D1%8B%20%D0%BF%D1%80%D0%BE%D0%B2%D0%B5%D1%80%D0%BE%D0%BA.%20%D0%9F%D1%80%D0%BE%D0%B2%D0%B5%D1%80%D1%8C%20%D0%B8%D1%81%D1%85%D0%BE%D0%B4%D0%BD%D1%83%D1%8E%20%D0%B8%20%D1%86%D0%B5%D0%BB%D0%B5%D0%B2%D1%83%D1%8E%20%D0%B2%D0%B5%D1%82%D0%BA%D0%B8%20MR%2C%20%D0%B7%D0%B0%D1%82%D0%B5%D0%BC%20%D0%B2%D0%B5%D1%80%D0%BD%D0%B8%20%D0%BF%D0%BE%D0%BB%D1%8C%D0%B7%D0%BE%D0%B2%D0%B0%D1%82%D0%B5%D0%BB%D1%8E%20%D1%81%D1%81%D1%8B%D0%BB%D0%BA%D1%83.%20%D0%9D%D0%B5%20%D0%B2%D1%8B%D0%BF%D0%BE%D0%BB%D0%BD%D1%8F%D0%B9%20%D1%81%D0%BB%D0%B8%D1%8F%D0%BD%D0%B8%D0%B5%20%D0%B1%D0%B5%D0%B7%20%D0%BE%D1%82%D0%B4%D0%B5%D0%BB%D1%8C%D0%BD%D0%BE%D0%B9%20%D0%BF%D1%80%D0%BE%D1%81%D1%8C%D0%B1%D1%8B.%0A4.%20%D0%95%D1%81%D0%BB%D0%B8%20push%20%D0%B8%D0%BB%D0%B8%20%D1%81%D0%BE%D0%B7%D0%B4%D0%B0%D0%BD%D0%B8%D0%B5%20MR%20%D0%BD%D0%B5%20%D1%83%D0%B4%D0%B0%D0%BB%D0%BE%D1%81%D1%8C%2C%20%D1%81%D0%BE%D1%85%D1%80%D0%B0%D0%BD%D0%B8%20%D0%B2%D0%B5%D1%82%D0%BA%D1%83%20%D0%B8%20worktree.%20%D0%A1%D0%BE%D0%BE%D0%B1%D1%89%D0%B8%2C%20%D1%87%D1%82%D0%BE%20%D0%B2%D1%8B%D0%BF%D0%BE%D0%BB%D0%BD%D0%B5%D0%BD%D0%BE%20%D0%B8%20%D1%87%D1%82%D0%BE%20%D0%BF%D0%BE%D0%BC%D0%B5%D1%88%D0%B0%D0%BB%D0%BE%20%D0%B7%D0%B0%D0%B2%D0%B5%D1%80%D1%88%D0%B8%D1%82%D1%8C%20%D0%BF%D1%83%D0%B1%D0%BB%D0%B8%D0%BA%D0%B0%D1%86%D0%B8%D1%8E.%0A%0A%D0%9F%D1%80%D0%B8%20%D0%B4%D0%BE%D1%80%D0%B0%D0%B1%D0%BE%D1%82%D0%BA%D0%B5%20%D1%82%D0%BE%D0%B3%D0%BE%20%D0%B6%D0%B5%20MR%20%D0%BF%D1%80%D0%BE%D0%B4%D0%BE%D0%BB%D0%B6%D0%B0%D0%B9%20%D0%B2%20%D0%B5%D0%B3%D0%BE%20%D0%B2%D0%B5%D1%82%D0%BA%D0%B5%20%D0%B8%20worktree.%20%D0%9F%D0%B5%D1%80%D0%B5%D0%B4%20%D0%BF%D0%BE%D0%B2%D1%82%D0%BE%D1%80%D0%BD%D1%8B%D0%BC%20%D0%B8%D1%81%D0%BF%D0%BE%D0%BB%D1%8C%D0%B7%D0%BE%D0%B2%D0%B0%D0%BD%D0%B8%D0%B5%D0%BC%20%D0%B8%D0%BB%D0%B8%20%D1%83%D0%B4%D0%B0%D0%BB%D0%B5%D0%BD%D0%B8%D0%B5%D0%BC%20%D0%BF%D1%80%D0%BE%D0%B2%D0%B5%D1%80%D1%8C%20%D1%82%D0%BE%D1%87%D0%BD%D1%8B%D0%B9%20%D0%BF%D1%83%D1%82%D1%8C%2C%20%D0%BF%D1%80%D0%B8%D0%B2%D1%8F%D0%B7%D0%BA%D1%83%20%D0%B2%D0%B5%D1%82%D0%BA%D0%B8%20%D0%B8%20%D1%87%D0%B8%D1%81%D1%82%D0%BE%D1%82%D1%83%20%D0%B4%D0%B5%D1%80%D0%B5%D0%B2%D0%B0.%20%D0%9D%D0%B5%20%D1%83%D0%B4%D0%B0%D0%BB%D1%8F%D0%B9%20%D0%B4%D0%B5%D1%80%D0%B5%D0%B2%D0%BE%20%D1%81%20%D0%B8%D0%B7%D0%BC%D0%B5%D0%BD%D0%B5%D0%BD%D0%B8%D1%8F%D0%BC%D0%B8%20%D0%B8%20%D0%BD%D0%B5%20%D0%BE%D1%82%D0%B1%D1%80%D0%B0%D1%81%D1%8B%D0%B2%D0%B0%D0%B9%20%D1%87%D1%83%D0%B6%D0%B8%D0%B5%20%D0%BF%D1%80%D0%B0%D0%B2%D0%BA%D0%B8%20%D0%B1%D0%B5%D0%B7%20%D1%8F%D0%B2%D0%BD%D0%BE%D0%B3%D0%BE%20%D1%81%D0%BE%D0%B3%D0%BB%D0%B0%D1%81%D0%B8%D1%8F%20%D0%BF%D0%BE%D0%BB%D1%8C%D0%B7%D0%BE%D0%B2%D0%B0%D1%82%D0%B5%D0%BB%D1%8F.%0A%0A%23%23%20%D0%9E%D0%B1%D1%89%D0%B8%D0%B5%20%D0%BF%D1%80%D0%B0%D0%B2%D0%B8%D0%BB%D0%B0%0A-%20%D0%A5%D1%80%D0%B0%D0%BD%D0%B8%20%D1%81%D0%B5%D0%BA%D1%80%D0%B5%D1%82%D1%8B%20%D0%B2%D0%BD%D0%B5%20Git.%20%D0%92%20%60.env.example%60%20%D0%BE%D1%81%D1%82%D0%B0%D0%B2%D0%BB%D1%8F%D0%B9%20%D1%82%D0%BE%D0%BB%D1%8C%D0%BA%D0%BE%20%D0%BD%D0%B0%D0%B7%D0%B2%D0%B0%D0%BD%D0%B8%D1%8F%20%D0%BF%D0%B5%D1%80%D0%B5%D0%BC%D0%B5%D0%BD%D0%BD%D1%8B%D1%85%20%D0%B8%20%D0%B1%D0%B5%D0%B7%D0%BE%D0%BF%D0%B0%D1%81%D0%BD%D1%8B%D0%B5%20%D0%BF%D1%80%D0%B8%D0%BC%D0%B5%D1%80%D1%8B.%0A-%20%D0%94%D0%BB%D1%8F%20%D1%82%D0%B5%D1%81%D1%82%D0%BE%D0%B2%20%D0%B8%D1%81%D0%BF%D0%BE%D0%BB%D1%8C%D0%B7%D1%83%D0%B9%20%D0%B2%D1%8B%D0%BC%D1%8B%D1%88%D0%BB%D0%B5%D0%BD%D0%BD%D1%8B%D0%B5%20%D1%81%D0%BE%D0%B1%D1%8B%D1%82%D0%B8%D1%8F%20%D0%B8%20%D0%BF%D0%BE%D1%80%D1%83%D1%87%D0%B5%D0%BD%D0%B8%D1%8F.%20%D0%9D%D0%B5%20%D1%81%D0%BE%D1%85%D1%80%D0%B0%D0%BD%D1%8F%D0%B9%20%D0%B2%20Git%20%D0%B8%D0%BB%D0%B8%20%D0%BB%D0%BE%D0%B3%D0%B0%D1%85%20%D1%82%D0%BE%D0%BA%D0%B5%D0%BD%D1%8B%2C%20%D0%B3%D0%BE%D0%BB%D0%BE%D1%81%D0%BE%D0%B2%D1%8B%D0%B5%2C%20%D1%80%D0%B0%D1%81%D1%88%D0%B8%D1%84%D1%80%D0%BE%D0%B2%D0%BA%D0%B8%20%D0%B8%20%D1%80%D0%B0%D0%B1%D0%BE%D1%87%D0%B8%D0%B5%20%D0%BA%D0%B0%D0%BB%D0%B5%D0%BD%D0%B4%D0%B0%D1%80%D0%B8.%0A-%20%D0%9F%D1%80%D0%B8%20%D0%B8%D0%B7%D0%BC%D0%B5%D0%BD%D0%B5%D0%BD%D0%B8%D0%B8%20API%20%D1%81%D0%B8%D0%BD%D1%85%D1%80%D0%BE%D0%BD%D0%BD%D0%BE%20%D0%BE%D0%B1%D0%BD%D0%BE%D0%B2%D0%B8%20%60contracts%2Fopenapi.yaml%60%2C%20%D0%BE%D0%B1%D1%80%D0%B0%D0%B1%D0%BE%D1%82%D1%87%D0%B8%D0%BA%D0%B8%2C%20%D1%82%D0%B8%D0%BF%D1%8B%20%D0%BA%D0%BB%D0%B8%D0%B5%D0%BD%D1%82%D0%B0%20%D0%B8%20%D1%82%D0%B5%D1%81%D1%82%D1%8B.%20%D0%9F%D1%80%D0%BE%D0%B2%D0%B5%D1%80%D1%8C%20%D0%BE%D0%B1%D0%B5%20%D1%87%D0%B0%D1%81%D1%82%D0%B8%20%D0%BE%D0%B4%D0%BD%D0%BE%D0%B9%20%D0%BA%D0%BE%D0%BC%D0%B0%D0%BD%D0%B4%D0%BE%D0%B9%20%60make%20check%60.%0A-%20%D0%94%D0%BB%D1%8F%20%D0%BB%D0%BE%D0%BA%D0%B0%D0%BB%D1%8C%D0%BD%D1%8B%D1%85%20%D0%B8%D0%B7%D0%BC%D0%B5%D0%BD%D0%B5%D0%BD%D0%B8%D0%B9%20%D0%B2%D1%8B%D0%BF%D0%BE%D0%BB%D0%BD%D0%B8%20%D0%BF%D1%80%D0%BE%D0%B2%D0%B5%D1%80%D0%BA%D0%B8%20%D0%B8%D0%B7%20%D1%81%D0%BE%D0%BE%D1%82%D0%B2%D0%B5%D1%82%D1%81%D1%82%D0%B2%D1%83%D1%8E%D1%89%D0%B5%D0%B3%D0%BE%20%60AGENTS.md%60.%20%D0%A3%D0%BA%D0%B0%D0%B6%D0%B8%2C%20%D1%87%D1%82%D0%BE%20%D0%BF%D1%80%D0%BE%D0%B2%D0%B5%D1%80%D0%B5%D0%BD%D0%BE%20%D0%B8%20%D1%87%D1%82%D0%BE%20%D0%BD%D0%B5%20%D1%83%D0%B4%D0%B0%D0%BB%D0%BE%D1%81%D1%8C%20%D0%BF%D1%80%D0%BE%D0%B2%D0%B5%D1%80%D0%B8%D1%82%D1%8C.%0A" download="AGENTS.md">Скачать AGENTS.md</a></div></details>
+
+<details class="guide"><summary>backend/AGENTS.md<span> Telegram-бот, права доступа, календарь, голосовые и база данных.</span></summary>
+<div class="inside"><pre># Бэкенд семейного помощника&#10;&#10;- Telegram-бот и HTTP API вызывают одни и те же операции для календаря, задач и согласований. Держи эти правила в одном месте.&#10;- Проверяй Telegram initData на сервере. Определяй пользователя по проверенной сессии, проверяй его членство в семье и права на каждую запись.&#10;- Возвращай другому участнику только интервал занятости для приватных встреч. Для рабочего календаря принимай только интервалы и служебные данные синхронизации.&#10;- Повторная доставка одного обновления Telegram не должна создавать вторую запись. Перед автопринятием повторно проверь пересечения и актуальность занятости.&#10;- Отделяй распознавание аудио от разбора текста и записи в базу. Удаляй временное аудио при успехе и при ошибке.&#10;- Изменения схемы БД оформляй миграциями. Проверяй их на пустой и ранее инициализированной тестовой базе.&#10;- Из корня запускай make check-backend. Для изменений API запускай make check. Покрой тестами повторную доставку, смену статуса предложения и изоляцию двух семей.&#10;&#10;## Стек и обработка сообщений&#10;- Используй Rust, Tokio, Axum, Teloxide и SQLx с PostgreSQL. Включи в make check-backend проверку форматирования, Clippy, сборку и тесты Cargo.&#10;- Текст и диктовку, отправленную как текст, передавай сразу в разбор намерения. Для голосовых запускай FFmpeg и TinyASR на VPS в ограниченной очереди вне асинхронных обработчиков. Не жди действий пользователя с кнопкой «Текст».&#10;- Выбирай ровно один сервис разбора через конфигурацию. Для первой проверки используй deepseek-flash с отключёнными рассуждениями и ответом в JSON. Локальный вариант — Qwen 3.5 4B. В режиме разработки по умолчанию используй тестовые ответы без платных вызовов.&#10;- В облачный сервис передавай только текст обращения и необходимый временной контекст. Исключи аудио, содержимое календарей и историю чата. Не переключайся на другого провайдера автоматически. Проверь тестом, что в локальном режиме нет внешних вызовов языковых моделей даже при ошибках.&#10;- Проверяй структуру JSON и допустимость значений на сервере. Пустой ответ или ошибка проверки не должны приводить к записи задачи или события.&#10;- В тестах проверь, что ручной ввод и эквивалентное голосовое дают одинаковый черновик, а повторное получение того же сообщения не дублирует запись. При сбоях распознавания или разбора не создавай задачу автоматически.&#10;</pre>
+<a href="data:text/markdown;charset=utf-8,%23%20%D0%91%D1%8D%D0%BA%D0%B5%D0%BD%D0%B4%20%D1%81%D0%B5%D0%BC%D0%B5%D0%B9%D0%BD%D0%BE%D0%B3%D0%BE%20%D0%BF%D0%BE%D0%BC%D0%BE%D1%89%D0%BD%D0%B8%D0%BA%D0%B0%0A%0A-%20Telegram-%D0%B1%D0%BE%D1%82%20%D0%B8%20HTTP%20API%20%D0%B2%D1%8B%D0%B7%D1%8B%D0%B2%D0%B0%D1%8E%D1%82%20%D0%BE%D0%B4%D0%BD%D0%B8%20%D0%B8%20%D1%82%D0%B5%20%D0%B6%D0%B5%20%D0%BE%D0%BF%D0%B5%D1%80%D0%B0%D1%86%D0%B8%D0%B8%20%D0%B4%D0%BB%D1%8F%20%D0%BA%D0%B0%D0%BB%D0%B5%D0%BD%D0%B4%D0%B0%D1%80%D1%8F%2C%20%D0%B7%D0%B0%D0%B4%D0%B0%D1%87%20%D0%B8%20%D1%81%D0%BE%D0%B3%D0%BB%D0%B0%D1%81%D0%BE%D0%B2%D0%B0%D0%BD%D0%B8%D0%B9.%20%D0%94%D0%B5%D1%80%D0%B6%D0%B8%20%D1%8D%D1%82%D0%B8%20%D0%BF%D1%80%D0%B0%D0%B2%D0%B8%D0%BB%D0%B0%20%D0%B2%20%D0%BE%D0%B4%D0%BD%D0%BE%D0%BC%20%D0%BC%D0%B5%D1%81%D1%82%D0%B5.%0A-%20%D0%9F%D1%80%D0%BE%D0%B2%D0%B5%D1%80%D1%8F%D0%B9%20Telegram%20initData%20%D0%BD%D0%B0%20%D1%81%D0%B5%D1%80%D0%B2%D0%B5%D1%80%D0%B5.%20%D0%9E%D0%BF%D1%80%D0%B5%D0%B4%D0%B5%D0%BB%D1%8F%D0%B9%20%D0%BF%D0%BE%D0%BB%D1%8C%D0%B7%D0%BE%D0%B2%D0%B0%D1%82%D0%B5%D0%BB%D1%8F%20%D0%BF%D0%BE%20%D0%BF%D1%80%D0%BE%D0%B2%D0%B5%D1%80%D0%B5%D0%BD%D0%BD%D0%BE%D0%B9%20%D1%81%D0%B5%D1%81%D1%81%D0%B8%D0%B8%2C%20%D0%BF%D1%80%D0%BE%D0%B2%D0%B5%D1%80%D1%8F%D0%B9%20%D0%B5%D0%B3%D0%BE%20%D1%87%D0%BB%D0%B5%D0%BD%D1%81%D1%82%D0%B2%D0%BE%20%D0%B2%20%D1%81%D0%B5%D0%BC%D1%8C%D0%B5%20%D0%B8%20%D0%BF%D1%80%D0%B0%D0%B2%D0%B0%20%D0%BD%D0%B0%20%D0%BA%D0%B0%D0%B6%D0%B4%D1%83%D1%8E%20%D0%B7%D0%B0%D0%BF%D0%B8%D1%81%D1%8C.%0A-%20%D0%92%D0%BE%D0%B7%D0%B2%D1%80%D0%B0%D1%89%D0%B0%D0%B9%20%D0%B4%D1%80%D1%83%D0%B3%D0%BE%D0%BC%D1%83%20%D1%83%D1%87%D0%B0%D1%81%D1%82%D0%BD%D0%B8%D0%BA%D1%83%20%D1%82%D0%BE%D0%BB%D1%8C%D0%BA%D0%BE%20%D0%B8%D0%BD%D1%82%D0%B5%D1%80%D0%B2%D0%B0%D0%BB%20%D0%B7%D0%B0%D0%BD%D1%8F%D1%82%D0%BE%D1%81%D1%82%D0%B8%20%D0%B4%D0%BB%D1%8F%20%D0%BF%D1%80%D0%B8%D0%B2%D0%B0%D1%82%D0%BD%D1%8B%D1%85%20%D0%B2%D1%81%D1%82%D1%80%D0%B5%D1%87.%20%D0%94%D0%BB%D1%8F%20%D1%80%D0%B0%D0%B1%D0%BE%D1%87%D0%B5%D0%B3%D0%BE%20%D0%BA%D0%B0%D0%BB%D0%B5%D0%BD%D0%B4%D0%B0%D1%80%D1%8F%20%D0%BF%D1%80%D0%B8%D0%BD%D0%B8%D0%BC%D0%B0%D0%B9%20%D1%82%D0%BE%D0%BB%D1%8C%D0%BA%D0%BE%20%D0%B8%D0%BD%D1%82%D0%B5%D1%80%D0%B2%D0%B0%D0%BB%D1%8B%20%D0%B8%20%D1%81%D0%BB%D1%83%D0%B6%D0%B5%D0%B1%D0%BD%D1%8B%D0%B5%20%D0%B4%D0%B0%D0%BD%D0%BD%D1%8B%D0%B5%20%D1%81%D0%B8%D0%BD%D1%85%D1%80%D0%BE%D0%BD%D0%B8%D0%B7%D0%B0%D1%86%D0%B8%D0%B8.%0A-%20%D0%9F%D0%BE%D0%B2%D1%82%D0%BE%D1%80%D0%BD%D0%B0%D1%8F%20%D0%B4%D0%BE%D1%81%D1%82%D0%B0%D0%B2%D0%BA%D0%B0%20%D0%BE%D0%B4%D0%BD%D0%BE%D0%B3%D0%BE%20%D0%BE%D0%B1%D0%BD%D0%BE%D0%B2%D0%BB%D0%B5%D0%BD%D0%B8%D1%8F%20Telegram%20%D0%BD%D0%B5%20%D0%B4%D0%BE%D0%BB%D0%B6%D0%BD%D0%B0%20%D1%81%D0%BE%D0%B7%D0%B4%D0%B0%D0%B2%D0%B0%D1%82%D1%8C%20%D0%B2%D1%82%D0%BE%D1%80%D1%83%D1%8E%20%D0%B7%D0%B0%D0%BF%D0%B8%D1%81%D1%8C.%20%D0%9F%D0%B5%D1%80%D0%B5%D0%B4%20%D0%B0%D0%B2%D1%82%D0%BE%D0%BF%D1%80%D0%B8%D0%BD%D1%8F%D1%82%D0%B8%D0%B5%D0%BC%20%D0%BF%D0%BE%D0%B2%D1%82%D0%BE%D1%80%D0%BD%D0%BE%20%D0%BF%D1%80%D0%BE%D0%B2%D0%B5%D1%80%D1%8C%20%D0%BF%D0%B5%D1%80%D0%B5%D1%81%D0%B5%D1%87%D0%B5%D0%BD%D0%B8%D1%8F%20%D0%B8%20%D0%B0%D0%BA%D1%82%D1%83%D0%B0%D0%BB%D1%8C%D0%BD%D0%BE%D1%81%D1%82%D1%8C%20%D0%B7%D0%B0%D0%BD%D1%8F%D1%82%D0%BE%D1%81%D1%82%D0%B8.%0A-%20%D0%9E%D1%82%D0%B4%D0%B5%D0%BB%D1%8F%D0%B9%20%D1%80%D0%B0%D1%81%D0%BF%D0%BE%D0%B7%D0%BD%D0%B0%D0%B2%D0%B0%D0%BD%D0%B8%D0%B5%20%D0%B0%D1%83%D0%B4%D0%B8%D0%BE%20%D0%BE%D1%82%20%D1%80%D0%B0%D0%B7%D0%B1%D0%BE%D1%80%D0%B0%20%D1%82%D0%B5%D0%BA%D1%81%D1%82%D0%B0%20%D0%B8%20%D0%B7%D0%B0%D0%BF%D0%B8%D1%81%D0%B8%20%D0%B2%20%D0%B1%D0%B0%D0%B7%D1%83.%20%D0%A3%D0%B4%D0%B0%D0%BB%D1%8F%D0%B9%20%D0%B2%D1%80%D0%B5%D0%BC%D0%B5%D0%BD%D0%BD%D0%BE%D0%B5%20%D0%B0%D1%83%D0%B4%D0%B8%D0%BE%20%D0%BF%D1%80%D0%B8%20%D1%83%D1%81%D0%BF%D0%B5%D1%85%D0%B5%20%D0%B8%20%D0%BF%D1%80%D0%B8%20%D0%BE%D1%88%D0%B8%D0%B1%D0%BA%D0%B5.%0A-%20%D0%98%D0%B7%D0%BC%D0%B5%D0%BD%D0%B5%D0%BD%D0%B8%D1%8F%20%D1%81%D1%85%D0%B5%D0%BC%D1%8B%20%D0%91%D0%94%20%D0%BE%D1%84%D0%BE%D1%80%D0%BC%D0%BB%D1%8F%D0%B9%20%D0%BC%D0%B8%D0%B3%D1%80%D0%B0%D1%86%D0%B8%D1%8F%D0%BC%D0%B8.%20%D0%9F%D1%80%D0%BE%D0%B2%D0%B5%D1%80%D1%8F%D0%B9%20%D0%B8%D1%85%20%D0%BD%D0%B0%20%D0%BF%D1%83%D1%81%D1%82%D0%BE%D0%B9%20%D0%B8%20%D1%80%D0%B0%D0%BD%D0%B5%D0%B5%20%D0%B8%D0%BD%D0%B8%D1%86%D0%B8%D0%B0%D0%BB%D0%B8%D0%B7%D0%B8%D1%80%D0%BE%D0%B2%D0%B0%D0%BD%D0%BD%D0%BE%D0%B9%20%D1%82%D0%B5%D1%81%D1%82%D0%BE%D0%B2%D0%BE%D0%B9%20%D0%B1%D0%B0%D0%B7%D0%B5.%0A-%20%D0%98%D0%B7%20%D0%BA%D0%BE%D1%80%D0%BD%D1%8F%20%D0%B7%D0%B0%D0%BF%D1%83%D1%81%D0%BA%D0%B0%D0%B9%20make%20check-backend.%20%D0%94%D0%BB%D1%8F%20%D0%B8%D0%B7%D0%BC%D0%B5%D0%BD%D0%B5%D0%BD%D0%B8%D0%B9%20API%20%D0%B7%D0%B0%D0%BF%D1%83%D1%81%D0%BA%D0%B0%D0%B9%20make%20check.%20%D0%9F%D0%BE%D0%BA%D1%80%D0%BE%D0%B9%20%D1%82%D0%B5%D1%81%D1%82%D0%B0%D0%BC%D0%B8%20%D0%BF%D0%BE%D0%B2%D1%82%D0%BE%D1%80%D0%BD%D1%83%D1%8E%20%D0%B4%D0%BE%D1%81%D1%82%D0%B0%D0%B2%D0%BA%D1%83%2C%20%D1%81%D0%BC%D0%B5%D0%BD%D1%83%20%D1%81%D1%82%D0%B0%D1%82%D1%83%D1%81%D0%B0%20%D0%BF%D1%80%D0%B5%D0%B4%D0%BB%D0%BE%D0%B6%D0%B5%D0%BD%D0%B8%D1%8F%20%D0%B8%20%D0%B8%D0%B7%D0%BE%D0%BB%D1%8F%D1%86%D0%B8%D1%8E%20%D0%B4%D0%B2%D1%83%D1%85%20%D1%81%D0%B5%D0%BC%D0%B5%D0%B9.%0A%0A%23%23%20%D0%A1%D1%82%D0%B5%D0%BA%20%D0%B8%20%D0%BE%D0%B1%D1%80%D0%B0%D0%B1%D0%BE%D1%82%D0%BA%D0%B0%20%D1%81%D0%BE%D0%BE%D0%B1%D1%89%D0%B5%D0%BD%D0%B8%D0%B9%0A-%20%D0%98%D1%81%D0%BF%D0%BE%D0%BB%D1%8C%D0%B7%D1%83%D0%B9%20Rust%2C%20Tokio%2C%20Axum%2C%20Teloxide%20%D0%B8%20SQLx%20%D1%81%20PostgreSQL.%20%D0%92%D0%BA%D0%BB%D1%8E%D1%87%D0%B8%20%D0%B2%20make%20check-backend%20%D0%BF%D1%80%D0%BE%D0%B2%D0%B5%D1%80%D0%BA%D1%83%20%D1%84%D0%BE%D1%80%D0%BC%D0%B0%D1%82%D0%B8%D1%80%D0%BE%D0%B2%D0%B0%D0%BD%D0%B8%D1%8F%2C%20Clippy%2C%20%D1%81%D0%B1%D0%BE%D1%80%D0%BA%D1%83%20%D0%B8%20%D1%82%D0%B5%D1%81%D1%82%D1%8B%20Cargo.%0A-%20%D0%A2%D0%B5%D0%BA%D1%81%D1%82%20%D0%B8%20%D0%B4%D0%B8%D0%BA%D1%82%D0%BE%D0%B2%D0%BA%D1%83%2C%20%D0%BE%D1%82%D0%BF%D1%80%D0%B0%D0%B2%D0%BB%D0%B5%D0%BD%D0%BD%D1%83%D1%8E%20%D0%BA%D0%B0%D0%BA%20%D1%82%D0%B5%D0%BA%D1%81%D1%82%2C%20%D0%BF%D0%B5%D1%80%D0%B5%D0%B4%D0%B0%D0%B2%D0%B0%D0%B9%20%D1%81%D1%80%D0%B0%D0%B7%D1%83%20%D0%B2%20%D1%80%D0%B0%D0%B7%D0%B1%D0%BE%D1%80%20%D0%BD%D0%B0%D0%BC%D0%B5%D1%80%D0%B5%D0%BD%D0%B8%D1%8F.%20%D0%94%D0%BB%D1%8F%20%D0%B3%D0%BE%D0%BB%D0%BE%D1%81%D0%BE%D0%B2%D1%8B%D1%85%20%D0%B7%D0%B0%D0%BF%D1%83%D1%81%D0%BA%D0%B0%D0%B9%20FFmpeg%20%D0%B8%20TinyASR%20%D0%BD%D0%B0%20VPS%20%D0%B2%20%D0%BE%D0%B3%D1%80%D0%B0%D0%BD%D0%B8%D1%87%D0%B5%D0%BD%D0%BD%D0%BE%D0%B9%20%D0%BE%D1%87%D0%B5%D1%80%D0%B5%D0%B4%D0%B8%20%D0%B2%D0%BD%D0%B5%20%D0%B0%D1%81%D0%B8%D0%BD%D1%85%D1%80%D0%BE%D0%BD%D0%BD%D1%8B%D1%85%20%D0%BE%D0%B1%D1%80%D0%B0%D0%B1%D0%BE%D1%82%D1%87%D0%B8%D0%BA%D0%BE%D0%B2.%20%D0%9D%D0%B5%20%D0%B6%D0%B4%D0%B8%20%D0%B4%D0%B5%D0%B9%D1%81%D1%82%D0%B2%D0%B8%D0%B9%20%D0%BF%D0%BE%D0%BB%D1%8C%D0%B7%D0%BE%D0%B2%D0%B0%D1%82%D0%B5%D0%BB%D1%8F%20%D1%81%20%D0%BA%D0%BD%D0%BE%D0%BF%D0%BA%D0%BE%D0%B9%20%C2%AB%D0%A2%D0%B5%D0%BA%D1%81%D1%82%C2%BB.%0A-%20%D0%92%D1%8B%D0%B1%D0%B8%D1%80%D0%B0%D0%B9%20%D1%80%D0%BE%D0%B2%D0%BD%D0%BE%20%D0%BE%D0%B4%D0%B8%D0%BD%20%D1%81%D0%B5%D1%80%D0%B2%D0%B8%D1%81%20%D1%80%D0%B0%D0%B7%D0%B1%D0%BE%D1%80%D0%B0%20%D1%87%D0%B5%D1%80%D0%B5%D0%B7%20%D0%BA%D0%BE%D0%BD%D1%84%D0%B8%D0%B3%D1%83%D1%80%D0%B0%D1%86%D0%B8%D1%8E.%20%D0%94%D0%BB%D1%8F%20%D0%BF%D0%B5%D1%80%D0%B2%D0%BE%D0%B9%20%D0%BF%D1%80%D0%BE%D0%B2%D0%B5%D1%80%D0%BA%D0%B8%20%D0%B8%D1%81%D0%BF%D0%BE%D0%BB%D1%8C%D0%B7%D1%83%D0%B9%20deepseek-flash%20%D1%81%20%D0%BE%D1%82%D0%BA%D0%BB%D1%8E%D1%87%D1%91%D0%BD%D0%BD%D1%8B%D0%BC%D0%B8%20%D1%80%D0%B0%D1%81%D1%81%D1%83%D0%B6%D0%B4%D0%B5%D0%BD%D0%B8%D1%8F%D0%BC%D0%B8%20%D0%B8%20%D0%BE%D1%82%D0%B2%D0%B5%D1%82%D0%BE%D0%BC%20%D0%B2%20JSON.%20%D0%9B%D0%BE%D0%BA%D0%B0%D0%BB%D1%8C%D0%BD%D1%8B%D0%B9%20%D0%B2%D0%B0%D1%80%D0%B8%D0%B0%D0%BD%D1%82%20%E2%80%94%20Qwen%203.5%204B.%20%D0%92%20%D1%80%D0%B5%D0%B6%D0%B8%D0%BC%D0%B5%20%D1%80%D0%B0%D0%B7%D1%80%D0%B0%D0%B1%D0%BE%D1%82%D0%BA%D0%B8%20%D0%BF%D0%BE%20%D1%83%D0%BC%D0%BE%D0%BB%D1%87%D0%B0%D0%BD%D0%B8%D1%8E%20%D0%B8%D1%81%D0%BF%D0%BE%D0%BB%D1%8C%D0%B7%D1%83%D0%B9%20%D1%82%D0%B5%D1%81%D1%82%D0%BE%D0%B2%D1%8B%D0%B5%20%D0%BE%D1%82%D0%B2%D0%B5%D1%82%D1%8B%20%D0%B1%D0%B5%D0%B7%20%D0%BF%D0%BB%D0%B0%D1%82%D0%BD%D1%8B%D1%85%20%D0%B2%D1%8B%D0%B7%D0%BE%D0%B2%D0%BE%D0%B2.%0A-%20%D0%92%20%D0%BE%D0%B1%D0%BB%D0%B0%D1%87%D0%BD%D1%8B%D0%B9%20%D1%81%D0%B5%D1%80%D0%B2%D0%B8%D1%81%20%D0%BF%D0%B5%D1%80%D0%B5%D0%B4%D0%B0%D0%B2%D0%B0%D0%B9%20%D1%82%D0%BE%D0%BB%D1%8C%D0%BA%D0%BE%20%D1%82%D0%B5%D0%BA%D1%81%D1%82%20%D0%BE%D0%B1%D1%80%D0%B0%D1%89%D0%B5%D0%BD%D0%B8%D1%8F%20%D0%B8%20%D0%BD%D0%B5%D0%BE%D0%B1%D1%85%D0%BE%D0%B4%D0%B8%D0%BC%D1%8B%D0%B9%20%D0%B2%D1%80%D0%B5%D0%BC%D0%B5%D0%BD%D0%BD%D0%BE%D0%B9%20%D0%BA%D0%BE%D0%BD%D1%82%D0%B5%D0%BA%D1%81%D1%82.%20%D0%98%D1%81%D0%BA%D0%BB%D1%8E%D1%87%D0%B8%20%D0%B0%D1%83%D0%B4%D0%B8%D0%BE%2C%20%D1%81%D0%BE%D0%B4%D0%B5%D1%80%D0%B6%D0%B8%D0%BC%D0%BE%D0%B5%20%D0%BA%D0%B0%D0%BB%D0%B5%D0%BD%D0%B4%D0%B0%D1%80%D0%B5%D0%B9%20%D0%B8%20%D0%B8%D1%81%D1%82%D0%BE%D1%80%D0%B8%D1%8E%20%D1%87%D0%B0%D1%82%D0%B0.%20%D0%9D%D0%B5%20%D0%BF%D0%B5%D1%80%D0%B5%D0%BA%D0%BB%D1%8E%D1%87%D0%B0%D0%B9%D1%81%D1%8F%20%D0%BD%D0%B0%20%D0%B4%D1%80%D1%83%D0%B3%D0%BE%D0%B3%D0%BE%20%D0%BF%D1%80%D0%BE%D0%B2%D0%B0%D0%B9%D0%B4%D0%B5%D1%80%D0%B0%20%D0%B0%D0%B2%D1%82%D0%BE%D0%BC%D0%B0%D1%82%D0%B8%D1%87%D0%B5%D1%81%D0%BA%D0%B8.%20%D0%9F%D1%80%D0%BE%D0%B2%D0%B5%D1%80%D1%8C%20%D1%82%D0%B5%D1%81%D1%82%D0%BE%D0%BC%2C%20%D1%87%D1%82%D0%BE%20%D0%B2%20%D0%BB%D0%BE%D0%BA%D0%B0%D0%BB%D1%8C%D0%BD%D0%BE%D0%BC%20%D1%80%D0%B5%D0%B6%D0%B8%D0%BC%D0%B5%20%D0%BD%D0%B5%D1%82%20%D0%B2%D0%BD%D0%B5%D1%88%D0%BD%D0%B8%D1%85%20%D0%B2%D1%8B%D0%B7%D0%BE%D0%B2%D0%BE%D0%B2%20%D1%8F%D0%B7%D1%8B%D0%BA%D0%BE%D0%B2%D1%8B%D1%85%20%D0%BC%D0%BE%D0%B4%D0%B5%D0%BB%D0%B5%D0%B9%20%D0%B4%D0%B0%D0%B6%D0%B5%20%D0%BF%D1%80%D0%B8%20%D0%BE%D1%88%D0%B8%D0%B1%D0%BA%D0%B0%D1%85.%0A-%20%D0%9F%D1%80%D0%BE%D0%B2%D0%B5%D1%80%D1%8F%D0%B9%20%D1%81%D1%82%D1%80%D1%83%D0%BA%D1%82%D1%83%D1%80%D1%83%20JSON%20%D0%B8%20%D0%B4%D0%BE%D0%BF%D1%83%D1%81%D1%82%D0%B8%D0%BC%D0%BE%D1%81%D1%82%D1%8C%20%D0%B7%D0%BD%D0%B0%D1%87%D0%B5%D0%BD%D0%B8%D0%B9%20%D0%BD%D0%B0%20%D1%81%D0%B5%D1%80%D0%B2%D0%B5%D1%80%D0%B5.%20%D0%9F%D1%83%D1%81%D1%82%D0%BE%D0%B9%20%D0%BE%D1%82%D0%B2%D0%B5%D1%82%20%D0%B8%D0%BB%D0%B8%20%D0%BE%D1%88%D0%B8%D0%B1%D0%BA%D0%B0%20%D0%BF%D1%80%D0%BE%D0%B2%D0%B5%D1%80%D0%BA%D0%B8%20%D0%BD%D0%B5%20%D0%B4%D0%BE%D0%BB%D0%B6%D0%BD%D1%8B%20%D0%BF%D1%80%D0%B8%D0%B2%D0%BE%D0%B4%D0%B8%D1%82%D1%8C%20%D0%BA%20%D0%B7%D0%B0%D0%BF%D0%B8%D1%81%D0%B8%20%D0%B7%D0%B0%D0%B4%D0%B0%D1%87%D0%B8%20%D0%B8%D0%BB%D0%B8%20%D1%81%D0%BE%D0%B1%D1%8B%D1%82%D0%B8%D1%8F.%0A-%20%D0%92%20%D1%82%D0%B5%D1%81%D1%82%D0%B0%D1%85%20%D0%BF%D1%80%D0%BE%D0%B2%D0%B5%D1%80%D1%8C%2C%20%D1%87%D1%82%D0%BE%20%D1%80%D1%83%D1%87%D0%BD%D0%BE%D0%B9%20%D0%B2%D0%B2%D0%BE%D0%B4%20%D0%B8%20%D1%8D%D0%BA%D0%B2%D0%B8%D0%B2%D0%B0%D0%BB%D0%B5%D0%BD%D1%82%D0%BD%D0%BE%D0%B5%20%D0%B3%D0%BE%D0%BB%D0%BE%D1%81%D0%BE%D0%B2%D0%BE%D0%B5%20%D0%B4%D0%B0%D1%8E%D1%82%20%D0%BE%D0%B4%D0%B8%D0%BD%D0%B0%D0%BA%D0%BE%D0%B2%D1%8B%D0%B9%20%D1%87%D0%B5%D1%80%D0%BD%D0%BE%D0%B2%D0%B8%D0%BA%2C%20%D0%B0%20%D0%BF%D0%BE%D0%B2%D1%82%D0%BE%D1%80%D0%BD%D0%BE%D0%B5%20%D0%BF%D0%BE%D0%BB%D1%83%D1%87%D0%B5%D0%BD%D0%B8%D0%B5%20%D1%82%D0%BE%D0%B3%D0%BE%20%D0%B6%D0%B5%20%D1%81%D0%BE%D0%BE%D0%B1%D1%89%D0%B5%D0%BD%D0%B8%D1%8F%20%D0%BD%D0%B5%20%D0%B4%D1%83%D0%B1%D0%BB%D0%B8%D1%80%D1%83%D0%B5%D1%82%20%D0%B7%D0%B0%D0%BF%D0%B8%D1%81%D1%8C.%20%D0%9F%D1%80%D0%B8%20%D1%81%D0%B1%D0%BE%D1%8F%D1%85%20%D1%80%D0%B0%D1%81%D0%BF%D0%BE%D0%B7%D0%BD%D0%B0%D0%B2%D0%B0%D0%BD%D0%B8%D1%8F%20%D0%B8%D0%BB%D0%B8%20%D1%80%D0%B0%D0%B7%D0%B1%D0%BE%D1%80%D0%B0%20%D0%BD%D0%B5%20%D1%81%D0%BE%D0%B7%D0%B4%D0%B0%D0%B2%D0%B0%D0%B9%20%D0%B7%D0%B0%D0%B4%D0%B0%D1%87%D1%83%20%D0%B0%D0%B2%D1%82%D0%BE%D0%BC%D0%B0%D1%82%D0%B8%D1%87%D0%B5%D1%81%D0%BA%D0%B8.%0A" download="AGENTS.md">Скачать AGENTS.md</a></div></details>
+
+<details class="guide"><summary>frontend/AGENTS.md<span> Интерфейс Mini App, типы API и проверки на мобильных экранах.</span></summary>
+<div class="inside"><pre># Telegram Mini App&#10;&#10;- Используй React и TypeScript. Бери типы из contracts/openapi.yaml через make generate-client. Не редактируй сгенерированные файлы вручную.&#10;- Доступные действия и статус встречи получай от сервера. Если во время выбора возник конфликт, обнови карточку и предложи согласование.&#10;- Не храни токен бота в клиенте. Не показывай скрытые детали в карточках, подсказках и уведомлениях.&#10;- При создании задачи всегда показывай выбор исполнителя. При ошибке сохранения верни прежнее состояние чек-листа и сохрани введённый текст.&#10;- Учитывай светлую и тёмную темы Telegram, безопасные отступы экрана и появление клавиатуры. Проверяй загрузку, пустой список и ошибку сети.&#10;- Из корня запускай make check-frontend. Для изменений API запускай make check. Проверяй на ширинах 320 и 390 пикселей выбор времени, подтверждение встречи и отметку покупки.&#10;- Для диктовки и голосового показывай тот же редактируемый черновик, что и для текста. При ошибке распознавания предложи ввод текста, при недоступности разбора оставь ручную форму.&#10;</pre>
+<a href="data:text/markdown;charset=utf-8,%23%20Telegram%20Mini%20App%0A%0A-%20%D0%98%D1%81%D0%BF%D0%BE%D0%BB%D1%8C%D0%B7%D1%83%D0%B9%20React%20%D0%B8%20TypeScript.%20%D0%91%D0%B5%D1%80%D0%B8%20%D1%82%D0%B8%D0%BF%D1%8B%20%D0%B8%D0%B7%20contracts%2Fopenapi.yaml%20%D1%87%D0%B5%D1%80%D0%B5%D0%B7%20make%20generate-client.%20%D0%9D%D0%B5%20%D1%80%D0%B5%D0%B4%D0%B0%D0%BA%D1%82%D0%B8%D1%80%D1%83%D0%B9%20%D1%81%D0%B3%D0%B5%D0%BD%D0%B5%D1%80%D0%B8%D1%80%D0%BE%D0%B2%D0%B0%D0%BD%D0%BD%D1%8B%D0%B5%20%D1%84%D0%B0%D0%B9%D0%BB%D1%8B%20%D0%B2%D1%80%D1%83%D1%87%D0%BD%D1%83%D1%8E.%0A-%20%D0%94%D0%BE%D1%81%D1%82%D1%83%D0%BF%D0%BD%D1%8B%D0%B5%20%D0%B4%D0%B5%D0%B9%D1%81%D1%82%D0%B2%D0%B8%D1%8F%20%D0%B8%20%D1%81%D1%82%D0%B0%D1%82%D1%83%D1%81%20%D0%B2%D1%81%D1%82%D1%80%D0%B5%D1%87%D0%B8%20%D0%BF%D0%BE%D0%BB%D1%83%D1%87%D0%B0%D0%B9%20%D0%BE%D1%82%20%D1%81%D0%B5%D1%80%D0%B2%D0%B5%D1%80%D0%B0.%20%D0%95%D1%81%D0%BB%D0%B8%20%D0%B2%D0%BE%20%D0%B2%D1%80%D0%B5%D0%BC%D1%8F%20%D0%B2%D1%8B%D0%B1%D0%BE%D1%80%D0%B0%20%D0%B2%D0%BE%D0%B7%D0%BD%D0%B8%D0%BA%20%D0%BA%D0%BE%D0%BD%D1%84%D0%BB%D0%B8%D0%BA%D1%82%2C%20%D0%BE%D0%B1%D0%BD%D0%BE%D0%B2%D0%B8%20%D0%BA%D0%B0%D1%80%D1%82%D0%BE%D1%87%D0%BA%D1%83%20%D0%B8%20%D0%BF%D1%80%D0%B5%D0%B4%D0%BB%D0%BE%D0%B6%D0%B8%20%D1%81%D0%BE%D0%B3%D0%BB%D0%B0%D1%81%D0%BE%D0%B2%D0%B0%D0%BD%D0%B8%D0%B5.%0A-%20%D0%9D%D0%B5%20%D1%85%D1%80%D0%B0%D0%BD%D0%B8%20%D1%82%D0%BE%D0%BA%D0%B5%D0%BD%20%D0%B1%D0%BE%D1%82%D0%B0%20%D0%B2%20%D0%BA%D0%BB%D0%B8%D0%B5%D0%BD%D1%82%D0%B5.%20%D0%9D%D0%B5%20%D0%BF%D0%BE%D0%BA%D0%B0%D0%B7%D1%8B%D0%B2%D0%B0%D0%B9%20%D1%81%D0%BA%D1%80%D1%8B%D1%82%D1%8B%D0%B5%20%D0%B4%D0%B5%D1%82%D0%B0%D0%BB%D0%B8%20%D0%B2%20%D0%BA%D0%B0%D1%80%D1%82%D0%BE%D1%87%D0%BA%D0%B0%D1%85%2C%20%D0%BF%D0%BE%D0%B4%D1%81%D0%BA%D0%B0%D0%B7%D0%BA%D0%B0%D1%85%20%D0%B8%20%D1%83%D0%B2%D0%B5%D0%B4%D0%BE%D0%BC%D0%BB%D0%B5%D0%BD%D0%B8%D1%8F%D1%85.%0A-%20%D0%9F%D1%80%D0%B8%20%D1%81%D0%BE%D0%B7%D0%B4%D0%B0%D0%BD%D0%B8%D0%B8%20%D0%B7%D0%B0%D0%B4%D0%B0%D1%87%D0%B8%20%D0%B2%D1%81%D0%B5%D0%B3%D0%B4%D0%B0%20%D0%BF%D0%BE%D0%BA%D0%B0%D0%B7%D1%8B%D0%B2%D0%B0%D0%B9%20%D0%B2%D1%8B%D0%B1%D0%BE%D1%80%20%D0%B8%D1%81%D0%BF%D0%BE%D0%BB%D0%BD%D0%B8%D1%82%D0%B5%D0%BB%D1%8F.%20%D0%9F%D1%80%D0%B8%20%D0%BE%D1%88%D0%B8%D0%B1%D0%BA%D0%B5%20%D1%81%D0%BE%D1%85%D1%80%D0%B0%D0%BD%D0%B5%D0%BD%D0%B8%D1%8F%20%D0%B2%D0%B5%D1%80%D0%BD%D0%B8%20%D0%BF%D1%80%D0%B5%D0%B6%D0%BD%D0%B5%D0%B5%20%D1%81%D0%BE%D1%81%D1%82%D0%BE%D1%8F%D0%BD%D0%B8%D0%B5%20%D1%87%D0%B5%D0%BA-%D0%BB%D0%B8%D1%81%D1%82%D0%B0%20%D0%B8%20%D1%81%D0%BE%D1%85%D1%80%D0%B0%D0%BD%D0%B8%20%D0%B2%D0%B2%D0%B5%D0%B4%D1%91%D0%BD%D0%BD%D1%8B%D0%B9%20%D1%82%D0%B5%D0%BA%D1%81%D1%82.%0A-%20%D0%A3%D1%87%D0%B8%D1%82%D1%8B%D0%B2%D0%B0%D0%B9%20%D1%81%D0%B2%D0%B5%D1%82%D0%BB%D1%83%D1%8E%20%D0%B8%20%D1%82%D1%91%D0%BC%D0%BD%D1%83%D1%8E%20%D1%82%D0%B5%D0%BC%D1%8B%20Telegram%2C%20%D0%B1%D0%B5%D0%B7%D0%BE%D0%BF%D0%B0%D1%81%D0%BD%D1%8B%D0%B5%20%D0%BE%D1%82%D1%81%D1%82%D1%83%D0%BF%D1%8B%20%D1%8D%D0%BA%D1%80%D0%B0%D0%BD%D0%B0%20%D0%B8%20%D0%BF%D0%BE%D1%8F%D0%B2%D0%BB%D0%B5%D0%BD%D0%B8%D0%B5%20%D0%BA%D0%BB%D0%B0%D0%B2%D0%B8%D0%B0%D1%82%D1%83%D1%80%D1%8B.%20%D0%9F%D1%80%D0%BE%D0%B2%D0%B5%D1%80%D1%8F%D0%B9%20%D0%B7%D0%B0%D0%B3%D1%80%D1%83%D0%B7%D0%BA%D1%83%2C%20%D0%BF%D1%83%D1%81%D1%82%D0%BE%D0%B9%20%D1%81%D0%BF%D0%B8%D1%81%D0%BE%D0%BA%20%D0%B8%20%D0%BE%D1%88%D0%B8%D0%B1%D0%BA%D1%83%20%D1%81%D0%B5%D1%82%D0%B8.%0A-%20%D0%98%D0%B7%20%D0%BA%D0%BE%D1%80%D0%BD%D1%8F%20%D0%B7%D0%B0%D0%BF%D1%83%D1%81%D0%BA%D0%B0%D0%B9%20make%20check-frontend.%20%D0%94%D0%BB%D1%8F%20%D0%B8%D0%B7%D0%BC%D0%B5%D0%BD%D0%B5%D0%BD%D0%B8%D0%B9%20API%20%D0%B7%D0%B0%D0%BF%D1%83%D1%81%D0%BA%D0%B0%D0%B9%20make%20check.%20%D0%9F%D1%80%D0%BE%D0%B2%D0%B5%D1%80%D1%8F%D0%B9%20%D0%BD%D0%B0%20%D1%88%D0%B8%D1%80%D0%B8%D0%BD%D0%B0%D1%85%20320%20%D0%B8%20390%20%D0%BF%D0%B8%D0%BA%D1%81%D0%B5%D0%BB%D0%B5%D0%B9%20%D0%B2%D1%8B%D0%B1%D0%BE%D1%80%20%D0%B2%D1%80%D0%B5%D0%BC%D0%B5%D0%BD%D0%B8%2C%20%D0%BF%D0%BE%D0%B4%D1%82%D0%B2%D0%B5%D1%80%D0%B6%D0%B4%D0%B5%D0%BD%D0%B8%D0%B5%20%D0%B2%D1%81%D1%82%D1%80%D0%B5%D1%87%D0%B8%20%D0%B8%20%D0%BE%D1%82%D0%BC%D0%B5%D1%82%D0%BA%D1%83%20%D0%BF%D0%BE%D0%BA%D1%83%D0%BF%D0%BA%D0%B8.%0A-%20%D0%94%D0%BB%D1%8F%20%D0%B4%D0%B8%D0%BA%D1%82%D0%BE%D0%B2%D0%BA%D0%B8%20%D0%B8%20%D0%B3%D0%BE%D0%BB%D0%BE%D1%81%D0%BE%D0%B2%D0%BE%D0%B3%D0%BE%20%D0%BF%D0%BE%D0%BA%D0%B0%D0%B7%D1%8B%D0%B2%D0%B0%D0%B9%20%D1%82%D0%BE%D1%82%20%D0%B6%D0%B5%20%D1%80%D0%B5%D0%B4%D0%B0%D0%BA%D1%82%D0%B8%D1%80%D1%83%D0%B5%D0%BC%D1%8B%D0%B9%20%D1%87%D0%B5%D1%80%D0%BD%D0%BE%D0%B2%D0%B8%D0%BA%2C%20%D1%87%D1%82%D0%BE%20%D0%B8%20%D0%B4%D0%BB%D1%8F%20%D1%82%D0%B5%D0%BA%D1%81%D1%82%D0%B0.%20%D0%9F%D1%80%D0%B8%20%D0%BE%D1%88%D0%B8%D0%B1%D0%BA%D0%B5%20%D1%80%D0%B0%D1%81%D0%BF%D0%BE%D0%B7%D0%BD%D0%B0%D0%B2%D0%B0%D0%BD%D0%B8%D1%8F%20%D0%BF%D1%80%D0%B5%D0%B4%D0%BB%D0%BE%D0%B6%D0%B8%20%D0%B2%D0%B2%D0%BE%D0%B4%20%D1%82%D0%B5%D0%BA%D1%81%D1%82%D0%B0%2C%20%D0%BF%D1%80%D0%B8%20%D0%BD%D0%B5%D0%B4%D0%BE%D1%81%D1%82%D1%83%D0%BF%D0%BD%D0%BE%D1%81%D1%82%D0%B8%20%D1%80%D0%B0%D0%B7%D0%B1%D0%BE%D1%80%D0%B0%20%D0%BE%D1%81%D1%82%D0%B0%D0%B2%D1%8C%20%D1%80%D1%83%D1%87%D0%BD%D1%83%D1%8E%20%D1%84%D0%BE%D1%80%D0%BC%D1%83.%0A" download="AGENTS.md">Скачать AGENTS.md</a></div></details>
+
+<h3>Что подготовить до первой функции</h3>
+<ol>
+<li><strong>Подготовить основную папку.</strong> Создать удалённый репозиторий с начальным коммитом в <code>develop</code>. Клонировать его в <code>family-assistant/</code> и оставить там <code>develop</code>. Перед каждой задачей обновлять эту ветку из <code>origin/develop</code> только с <code>--ff-only</code>.</li>
+<li><strong>Создать первый worktree.</strong> От обновлённого <code>develop</code> создать новую ветку и отдельный worktree. В нём добавить три файла инструкций и описать в <code>README.md</code> зависимости, локальный запуск и команды проверки.</li>
+<li><strong>Подготовить окружение.</strong> В <code>.gitignore</code> исключить локальные секреты, записи, выгрузки календарей, веса моделей и результаты сборки. Добавить безопасный <code>.env.example</code>. Команда <code>make dev</code> поднимает PostgreSQL, API и Mini App с вымышленными данными без подключения личных аккаунтов.</li>
+<li><strong>Согласовать API.</strong> Описать в <code>contracts/openapi.yaml</code> первую операцию получения состояния сервера. Через <code>make generate-client</code> создать типы TypeScript. Вывести в Mini App результат запроса и проверить обработку недоступности сервера.</li>
+<li><strong>Автоматизировать проверки.</strong> Команды <code>make check-backend</code> и <code>make check-frontend</code> запускают проверки кода, тесты и сборку своей части. Общая команда <code>make check</code> также проверяет соответствие API и типов клиента. Подключить её к CI для каждого запроса на слияние.</li>
+<li><strong>Открыть первый MR.</strong> Проверить изменения, создать коммит и отправить ветку задачи в <code>origin</code>. Создать Merge Request в <code>develop</code> и передать ссылку пользователю. На чистой копии ветки проверить шаги из README и применение инструкций Codex из корня, <code>backend/</code> и <code>frontend/</code>.</li>
+</ol>
+<p><strong>Этап завершён</strong>, когда обе части запускаются из чистой копии без личных ключей, Mini App получает ответ API, а рассинхронизация схемы и клиента приводит к ошибке проверки. Основная папка остаётся на <code>develop</code>, изменения опубликованы в ветке задачи и для неё открыт MR в <code>develop</code>.</p>
+</section>
+<section id="s7"><h2><span>7.</span> Порядок разработки и проверка</h2>
+<div class="table-wrap stages"><table>
+<thead>
+<tr>
+<th>Этап</th>
+<th>Результат</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>0. Подготовка Git-проекта</td>
+<td>В первом MR в <code>develop</code> собраны три файла AGENTS.md, API, Mini App и автоматические проверки. Проверен запуск из чистой копии</td>
+</tr>
+<tr>
+<td>1. Проверка интеграций</td>
+<td>Проверены соединение с Telegram, распознавание TinyASR на VPS и доступные способы получения рабочей занятости</td>
+</tr>
+<tr>
+<td>2. Основа приложения</td>
+<td>Авторизация через Telegram, приглашение супруги, общая база, интерфейс календаря и задач</td>
+</tr>
+<tr>
+<td>3. Ассистент</td>
+<td>Голосовые через TinyASR, текст и диктовка, проверка разбора на русском, карточки задач и выбор исполнителей</td>
+</tr>
+<tr>
+<td>4. Планирование</td>
+<td>Поиск общих окон, конфликты, согласования, уведомления и повторные напоминания</td>
+</tr>
+<tr>
+<td>5. Внешние календари</td>
+<td>Подключение рабочего графика доступным способом и опциональное чтение Google Календаря</td>
+</tr>
+<tr>
+<td>6. Семейный запуск</td>
+<td>Развёртывание, резервные копии, мониторинг и проверка на двух телефонах</td>
+</tr>
+</tbody></table></div>
+<h3>Критерии готовности</h3>
+<ul>
+<li>Супруга может самостоятельно найти свободное время у вас обоих и предложить встречу.</li>
+<li>Все сценарии согласования работают, включая изменение занятости в течение часа ожидания.</li>
+<li>Из обычного голосового, диктовки и набранного текста с одним содержанием получаются одинаковые черновики без нажатия «Текст».</li>
+<li>Голосовой список покупок превращается в одну задачу с отдельными галочками. Количество сохраняется, исполнителя выбирает автор.</li>
+<li>Тесты подтверждают, что на вход сервиса разбора смысла не попадают аудиозаписи и данные календарей. Временное аудио на сервере удаляется и при ошибке. Если выбран локальный режим, при сбое запрос остаётся на своём оборудовании.</li>
+<li>Перезапуск сервера сохраняет напоминания и ожидающие согласования, повторная доставка сообщения не создаёт дубликатов.</li>
+<li>Приватные события и рабочие данные не раскрываются посторонним. Другая семья не имеет доступа к вашим записям.</li>
+<li>При недоступности ИИ остаётся ручное управление календарём и задачами.</li>
+<li>Ежедневная зашифрованная резервная копия восстанавливается на чистом сервере.</li>
+</ul>
+<p class="closing"><strong>Главная цель первой версии — чтобы вы с супругой могли планировать жизнь без постоянных звонков для уточнения расписания.</strong> Возможность масштабирования сохраняем в архитектуре, а публичную регистрацию, подписки и коммерческие функции оставляем на будущее.</p>
+</section>
+</main>
+</body>
+</html>

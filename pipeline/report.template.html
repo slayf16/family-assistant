@@ -1,0 +1,280 @@
+<!doctype html>
+<html lang="ru"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Прогоны пайплайна · Family Assistant</title>
+<style>
+*{box-sizing:border-box} :root{--ink:#17243d;--sub:#576783;--line:#e1e6f0;--accent:#5544cb;--deep:#29234f;--violet:#f0eeff;--green:#006451;--orange:#94501a;--bg:#f4f6fb}
+body{margin:0;color:var(--ink);background:var(--bg);font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+main,.wrap{width:min(1200px,93%);margin:auto}header{background:#fff;border-bottom:1px solid var(--line)}
+.flex,nav,.logo,.tags,.filters{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.flex{justify-content:space-between}
+.logo{font-size:17px;font-weight:720;letter-spacing:-.4px}.logo svg{width:36px;height:36px;background:var(--accent);border-radius:11px}
+a{color:var(--accent);font-weight:600;text-decoration:none}a:hover{text-decoration:underline}
+.top{padding:16px 0}.top a{font-size:14px}.top .tags{gap:20px}
+nav{column-gap:29px;row-gap:0}nav a{font-size:14px;color:var(--sub);padding:11px 1px;border-bottom:3px solid transparent}nav a.on{color:var(--accent);border-color:currentColor}nav a:hover{text-decoration:none;color:var(--accent)}
+h1,h2,h3,p{margin:0}h1{font-size:clamp(28px,4vw,40px);line-height:1.13;letter-spacing:-1.3px;margin:6px 0 10px}h2{font-size:20px;letter-spacing:-.5px;line-height:1.25}h3{font-size:16px;margin:15px 0 6px}
+small,p,.muted{color:var(--sub)}small{font-size:12px}.lead{padding:25px 0 19px}.upper{font-size:11px;font-weight:700;color:var(--accent);letter-spacing:1.5px;text-transform:uppercase}
+.tag{display:inline-block;color:var(--sub);background:#edf1f8;padding:4px 10px;font-size:12px;font-weight:600;border-radius:20px;white-space:nowrap}.done{background:#dff5ed;color:var(--green)}.warn{background:#fff0d6;color:#884514}.fail{background:#fde9ec;color:#98334d}.live{background:var(--violet);color:var(--accent)}
+select,button,summary{font:inherit;color:inherit;cursor:pointer}select,button,.btn{font-size:13px;font-weight:600;padding:9px 13px;border:1px solid #d5dce9;border-radius:10px;background:white;max-width:100%}select{max-width:245px}button:hover,.btn:hover{background:#f1f0ff;text-decoration:none}button:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid #9487ff;outline-offset:2px}
+.filters{gap:9px;margin:0 0 18px}.filters small{margin-left:auto}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px;margin-bottom:16px}
+.card,.box,.pair{background:white;border:1px solid var(--line);border-radius:17px;padding:20px;box-shadow:0 3px 8px #27325a03;min-width:0}.box,.pair{margin:0 0 16px}.card{padding:17px 19px}
+.card span{color:var(--sub);font-weight:550;font-size:13px}.card strong{display:block;font-size:clamp(22px,2.4vw,30px);letter-spacing:-.8px;line-height:1.3;margin:7px 0 4px}.card:first-child{background:var(--deep);color:white;border-color:var(--deep)}.card:first-child span,.card:first-child small{color:#d8d6f5}
+.layout{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:16px}.layout>.box{min-width:0}
+.bar{margin:14px 0 0}.bar>.flex{font-size:13px;margin:5px 0 6px}.track{height:8px;background:#edf0f7;border-radius:8px;overflow:hidden}.track i{display:block;height:100%;border-radius:8px;background:#6c5ade}.bar:nth-child(2n) .track i{background:#338a96}
+hr{border:0;border-top:1px solid var(--line);margin:16px 0}
+.stat{font-size:14px;border-bottom:1px solid #edf0f7;padding:8px 0}.stat:last-child{border:0}
+.box h2+p,.box .flex+p,.pair p,.note{margin-top:7px;font-size:13px}
+.notice{color:var(--orange);background:#fff2dc;border-radius:12px;padding:13px 15px;margin-bottom:14px;font-size:14px}
+details{border-top:1px solid var(--line)}.box>details:first-of-type{margin-top:15px}
+summary{padding:15px 0;font-weight:650}summary:hover{color:var(--accent)}
+details[open] summary{color:var(--accent)}summary.run{display:grid;grid-template-columns:minmax(110px,1.5fr) minmax(110px,1fr) repeat(3,minmax(80px,.9fr)) 18px;gap:10px;align-items:center;font-size:14px}
+summary.run::after{content:'＋';color:var(--accent);font-size:18px}details[open] summary.run::after{content:'−'}summary.run::-webkit-details-marker{display:none}
+summary small{display:block;font-weight:400;margin-top:3px}.body{padding:0 0 18px;font-size:14px}
+code{font:13px/1.5 ui-monospace,Menlo,monospace;color:#413581;background:#efeffb;padding:2px 6px;border-radius:6px}
+table{width:100%;border-collapse:collapse;font-size:13px;margin:12px 0 6px}
+th,td{text-align:right;font-weight:500;padding:10px 6px;border-bottom:1px solid var(--line);vertical-align:middle}
+thead th{font-weight:600;color:var(--sub);background:#f5f7fc}tbody th,thead th:first-child{text-align:left}tbody th{font-weight:600}tr:last-child td,tr:last-child th{border-bottom:0}
+.empty{padding:22px;border:1px dashed #cdd4e5;background:#f8f9ff;border-radius:12px;margin:15px 0 3px}.empty strong{font-size:17px}.empty p{margin:8px 0 12px}.empty a{display:inline-block}
+.pair>summary{padding:0}.pair[open]>summary{margin-bottom:13px}.pair td:nth-child(3){color:var(--accent);font-weight:650}.pair td{white-space:nowrap}
+footer{margin:20px 0 36px;font-size:12px;color:var(--sub)}[hidden]{display:none!important}
+@media(max-width:900px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.layout{grid-template-columns:1fr}.layout>.box+.box{margin-top:-16px}.card{padding:15px}.filters small{margin-left:0}}
+@media(max-width:740px){.top{gap:10px}.top .tags{gap:12px}.logo{font-size:16px;gap:8px}.logo svg{width:29px;height:29px}.top a{font-size:13px}nav{justify-content:space-between;gap:5px}nav a{font-size:13px}.filters{gap:6px}.filters select{max-width:100%;flex:1 1 43%;min-width:0}.filters button{padding:9px}.filters small{width:100%}.grid{gap:9px}.box,.pair{padding:15px 12px}.card{padding:13px 11px}.card small,.card span{font-size:12px;display:block}.lead{padding:19px 0 15px}.lead p{font-size:14px}
+summary.run{grid-template-columns:1fr 1fr 19px;column-gap:7px;font-size:13px}summary.run>:nth-child(5){grid-column:span 2}summary.run::after{grid-column:3;grid-row:1}h2{font-size:18px}h1{letter-spacing:-.8px}
+table:not(.compact) thead{display:none}table:not(.compact) :is(tbody,tr,th){display:block}table:not(.compact) tr{padding:8px 0;border-bottom:1px solid var(--line)}table:not(.compact) th{font-size:14px;color:var(--accent)}table:not(.compact) td{display:flex;gap:8px;align-items:baseline;justify-content:space-between;text-align:right}table:not(.compact) td:before{content:attr(data-label);font-weight:400;color:var(--sub);text-align:left}table:not(.compact) td,table:not(.compact) th{border:0;padding:4px;white-space:normal}.empty{padding:15px}.tag{font-size:11px}.compact{font-size:12px}.compact :is(td,th){padding:9px 3px;white-space:normal}.stat{gap:6px}footer{font-size:12px}}
+</style></head>
+<body><header><div class="wrap">
+<div class="flex top"><div class="logo"><svg viewBox="0 0 36 36" aria-hidden="true"><g fill="none" stroke="white" stroke-width="2.1" stroke-linecap="round"><path d="M9 10v7c0 3 2 4 5 4h12M9 24v-2m4-8h8c3 0 5-1 5-5"/><circle cx="9" cy="8" r="2.5"/><circle cx="9" cy="27" r="2.5"/><circle cx="27" cy="21" r="2.5"/></g></svg>Family Assistant</div>
+<div class="tags"><span class="tag live" id="version"></span><a href="guide.html">Учебник ↗</a></div></div>
+<nav><a href="#overview">Обзор</a><a href="#agents">Агенты</a><a href="#versions">Версии</a><a href="#experiments">Сравнение A/B</a></nav>
+</div></header>
+<main><div class="lead"><div class="upper">Локальный отчёт · <span id="time"></span></div><h1 id="title"></h1><p id="subtitle"></p></div>
+<div id="alert"></div><div class="filters" id="filters">
+<select id="mode" aria-label="Режим"></select><select id="release" aria-label="Версия"></select><select id="state" aria-label="Статус"></select><button id="reset">Сбросить</button><small id="sample"></small></div>
+<div id="view"></div><noscript>Для просмотра локального отчёта включи JavaScript.</noscript>
+<footer class="flex"><span>Снимок на момент записи. После следующей команды обнови вкладку.</span><a href="pipeline/experiment-demo.html">Демо A/B на вымышленных данных ↗</a></footer>
+</main>
+<script type="application/json" id="data">__REPORT_DATA__</script>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const db=JSON.parse($('data').textContent);
+const runs=db.runs.sort((a,b)=>b.started_at.localeCompare(a.started_at));
+const view=$('view');
+const statusNames={completed:'Готово',running:'В работе',blocked:'Блокировка',failed:'Ошибка',cancelled:'Остановлено',ok:'Готово'};
+const roles={analyst:'Аналитик',coder:'Кодер',coder_astra:'Кодер Astra',code_reviewer:'Ревью кода',test_reviewer:'Ревью тестов',manual_tester:'Ручной прогон',manual_case_writer:'Ручные кейсы',unit_test_writer:'Юнит-тесты',wait:'Ожидание',checks:'Проверки',orchestrator:'Оркестратор'};
+const kinds={intervention:'Помощь человека',defect:'Дефект первой приёмки',accept_pass:'Приёмка пройдена',accept_fail:'Приёмка не пройдена',mr:'MR создан',review_finding:'Замечание',review_confirmed:'Подтверждено',review_defect:'Дефект на ревью',loop:'Зацикливание',regression:'Регрессия',misroute:'Ошибка выбора режима',context_loss:'Потеря контекста',to_light:'Переход в Light',to_standard:'Переход в Standard',to_full:'Переход в Full'};
+const nf=new Intl.NumberFormat('ru-RU',{maximumFractionDigits:2});
+const fmt=x=>x==null?'—':nf.format(x);
+const showTime=t=>new Date(t).toLocaleString('ru-RU',{dateStyle:'short',timeStyle:'medium'});
+const titleCase=x=>x.slice(0,1).toUpperCase()+x.slice(1);
+const time=x=>x==null?'—':x<60?fmt(x)+' с':x<3600?fmt(x/60)+' мин':fmt(x/3600)+' ч';
+const med=list=>{const x=list.filter(a=>a!=null).sort((a,b)=>a-b),n=x.length;return n?(x[Math.floor((n-1)/2)]+x[Math.floor(n/2)])/2:null};
+const sum=xs=>xs.reduce((a,b)=>a+b,0);
+const total=xs=>xs.length&&xs.every(x=>x!=null)?sum(xs):null;
+const ratio=(a,b)=>b?fmt(a)+' / '+fmt(b):'—';
+// Subtract the union of idle intervals from each role, including overlaps.
+const seconds=new WeakMap();
+for(const r of runs){
+ const start=s=>Date.parse(s.started_at),end=s=>Date.parse(s.ended_at||r.finished_at||db.generated_at);
+ const waits=r.steps.filter(s=>s.role==='wait').sort((a,b)=>start(a)-start(b));
+ for(const s of r.steps){
+  let t=start(s),ms=0;
+  if(s.role!=='wait')for(const w of waits){
+   if(start(w)>=end(s))break;
+   ms+=Math.max(0,start(w)-t);
+   t=Math.max(t,end(w));
+  }
+  seconds.set(s,(ms+Math.max(0,end(s)-t))/1000);
+ }
+}
+const stepTime=s=>seconds.get(s);
+const pass=r=>r.events.filter(e=>e.kind.startsWith('accept_')).at(-1)?.kind==='accept_pass';
+function el(tag,cls='',str=''){const e=document.createElement(tag);e.className=cls;e.textContent=str;return e}
+function group(cls,...kids){const e=el('div',cls);e.append(...kids);return e}
+const muted=s=>el('small','',s);
+const text=s=>el('span','',s);
+const strong=s=>el('strong','',s);
+const stat=(key,val)=>group('stat flex',text(key),strong(val));
+const card=(label,x,sub)=>group('card',text(label),strong(x),muted(sub));
+const link=(href,name)=>{const a=el('a','btn',name);a.href=href;return a};
+const note=s=>el('p','note',s);
+const heading=(label,help)=>group('box',el('h2','',label),note(help));
+const badge=s=>el('span','tag '+({completed:'done',ok:'done',blocked:'warn',failed:'fail',running:'live'}[s]||''),statusNames[s]||s);
+const empty=(title,body)=>group('empty',strong(title),el('p','',body),link('guide.html#start','Как записать прогон'));
+function table(head,rows,compact=false){
+ const t=el('table',compact?'compact':''),h=t.createTHead().insertRow(),b=t.createTBody();
+ head.forEach(label=>h.append(el('th','',label)));
+ rows.forEach(cols=>{const row=b.insertRow();cols.forEach((v,i)=>{const c=el(i?'td':'th');c.dataset.label=head[i];c.append(v instanceof Node?v:document.createTextNode(v??'—'));row.append(c)})});
+ return t;
+}
+function bar(label,value,max,display){
+ const track=group('track'),fill=el('i');fill.style.width=(max?100*value/max:0)+'%';track.append(fill);
+ return group('bar',group('flex',text(label),strong(display)),track);
+}
+function options(id,first,entries){
+ const e=$(id);e.replaceChildren(new Option(first,''));entries.forEach(([key,label])=>e.add(new Option(label,key)));e.onchange=draw;
+}
+function detail(r){
+ const x=r.summary,p=r.pipeline,container=el('details'),head=el('summary','run'),box=group('body');
+ function cell(a,b){return group('',strong(a),muted(b))}
+ head.append(cell(r.run_id,r.task_id===r.run_id?showTime(r.started_at):r.task_id),group('',badge(r.status),muted(r.partial?'Частичный замер':titleCase(r.mode))),cell(p.version,p.sha256.slice(0,8)),cell(time(x.active_s),'Без ожидания'),cell(fmt(x.tokens),'Токены'));
+ container.append(head,box);
+ container.ontoggle=()=>{
+ if(!container.open||box.childElementCount)return;
+ if(r.partial)box.append(el('div','notice','Запись началась после старта. Такой прогон исключён из сравнения и показателей качества.'));
+ box.append(note('Старт '+showTime(r.started_at)+' · '+(r.finished_at?'Финиш '+showTime(r.finished_at):'Ещё не завершён')+' · '+titleCase(r.initial_mode)+' → '+titleCase(r.mode)));
+ box.append(group('tags',el('code','',r.task_id),text('Git '+(p.git_sha?.slice(0,12)||'без коммита')),text('Версия '+p.version),text(r.experiment?[r.experiment,r.pair,r.variant].join(' / '):'')));
+ box.append(note('SHA-256 · '+p.sha256));
+ const stats=[['Полное время',time(x.elapsed_s)],['Ожидание',time(x.wait_s)],['До приёмки',time(x.acceptance_s)],['До MR',time(x.mr_s)],['Доработка',time(x.rework_s)],['Время человека',time(r.human_seconds)],['Вмешательства',fmt(x.interventions)],['Дефекты',fmt(x.defects)],['Критерии',ratio(r.ac_passed,r.ac_total)],['Учтено источников токенов',ratio(x.tokens_known,x.tokens_expected)],['Оркестратор, токены',fmt(r.orchestrator_tokens)],['Чистый прогон',x.clean==null?'—':x.clean?'Да':'Нет']];
+ box.append(table(['Показатель','Значение','Показатель','Значение'],Array.from({length:6},(_,i)=>[...stats[2*i],...stats[2*i+1]]),true));
+ box.append(el('h3','','Этапы · '+r.steps.length));
+ if(r.steps.length)box.append(table(['Роль и попытка','Этап','Назначено','Подтверждено','Время','Токены','Итог'],r.steps.map(s=>{
+ const pr=p.profiles[s.role];return [(roles[s.role]||s.role)+' №'+s.attempt,s.id+(s.rework?' · доработка':''),pr?pr.model+' / '+pr.effort:'—',s.model||s.effort?(s.model||'—')+' / '+(s.effort||'—'):'—',time(stepTime(s)),fmt(s.tokens),badge(s.status)]})));
+ if(r.events.length)box.append(el('h3','','Журнал'),table(['Факт','ID','Когда'],r.events.map(e=>[kinds[e.kind]||e.kind,e.id,showTime(e.at)])));
+ };return container;
+}
+function overview(rs){
+ const done=rs.filter(r=>r.status==='completed'&&!r.partial);
+ const known=done.filter(r=>r.summary.clean!=null),accepted=done.filter(r=>pass(r)&&r.summary.acceptance_s!=null);
+ const clean=known.filter(r=>r.summary.clean).length,toks=done.map(r=>r.summary.tokens);
+ view.append(group('grid',
+ card('Всего прогонов',fmt(rs.length),'Полных завершённых — '+done.length+' · Частичных — '+rs.filter(r=>r.partial).length),
+ card('Чистые прогоны',ratio(clean,known.length),'Первая приёмка без помощи'),
+ card('До приёмки',time(med(accepted.map(r=>r.summary.acceptance_s))),'Медиана · '+accepted.length+' с приёмкой'),
+ card('Токены',fmt(total(toks)),'Полный замер у '+toks.filter(v=>v!=null).length+' из '+done.length)));
+ if(!rs.length){view.append(empty(runs.length?'Нет совпадений':'Журнал пока пуст',runs.length?'Измени режим, версию или статус.':'Запиши первую задачу. Примеры не попадают в реальную историю.'));return}
+ const a=heading('Состояние прогонов','Все попытки, включая остановленные и неполные.');
+ for(const [key,label] of Object.entries(statusNames).slice(0,5)){
+  const n=rs.filter(r=>r.status===key).length;a.append(bar(label,n,rs.length,fmt(n)));
+ }
+ const b=heading('Качество и время','Завершённые полные прогоны. Прочерк означает, что измерения нет.');
+ const first=known.filter(r=>r.summary.first_pass).length;
+ const count=k=>done.length?sum(done.map(r=>r.summary[k])):null;
+ const assessed=done.filter(r=>r.ac_total!=null&&r.ac_passed!=null);
+ const tracked=known.filter(r=>r.summary.defects!=null);
+ const escaped=sum(tracked.map(r=>r.summary.defects));
+ const reviewed=sum(tracked.map(r=>r.summary.review_defects));
+ b.append(stat('Приёмка с первого раза',ratio(first,known.length)),stat('Вмешательства',fmt(count('interventions'))),
+ stat('Медиана до MR',time(med(done.map(r=>r.summary.mr_s)))),stat('Доработки',time(count('rework_s'))),
+ stat('Передано Astra',ratio(done.filter(r=>r.summary.escalated).length,done.length)),stat('Подтверждено замечаний',ratio(count('review_confirmed'),count('review_findings'))));
+ b.append(stat('Выполнено критериев',ratio(sum(assessed.map(r=>r.ac_passed)),sum(assessed.map(r=>r.ac_total)))),
+ stat('Дефекты на приёмке / всего',ratio(escaped,escaped+reviewed)));
+ a.append(note('Дефекты учитываются по уникальным ID. Критерии суммируются только при наличии обоих счётчиков.'));
+ view.append(group('layout',a,b));
+ const list=heading('Журнал задач','Раскрой строку, чтобы увидеть настройки, этапы и события.');
+ for(const r of rs)list.append(detail(r));view.append(list);
+}
+function agents(rs){
+ const a=heading('Загрузка по ролям','Сумма длительностей всех этапов выбранных прогонов. Параллельные исполнители учитываются отдельно. Ожидание исключено.');
+ const bag=new Map();
+ for(const r of rs)for(const s of r.steps)if(s.role!=='wait'){if(!bag.has(s.role))bag.set(s.role,[]);bag.get(s.role).push(s)}
+ const data=[...bag].map(([key,v])=>({name:roles[key]||key,v,duration:sum(v.map(stepTime))})).sort((a,b)=>b.duration-a.duration);
+ if(!data.length){view.append(empty('Нет этапов','Роль появится после команды begin для выбранной задачи.'));return}
+ for(const d of data)a.append(bar(d.name,d.duration,data[0].duration,time(d.duration)));
+ a.append(el('hr'),table(['Роль','Запуски','Доработки','Ошибки','Медиана','Токены'],data.map(({name,v})=>[name,v.length,v.filter(s=>s.rework).length,v.filter(s=>s.status==='failed').length,time(med(v.filter(s=>s.ended_at).map(stepTime))),fmt(total(v.map(s=>s.tokens)))])));
+ const b=heading('Где потребовалась помощь','События отмечает оркестратор. Ноль означает, что событие не зарегистрировано. Таблица включает частичные и незавершённые прогоны.');
+ for(const [key,label] of Object.entries({interventions:'Помощь человека',loops:'Зацикливания',context_losses:'Потери контекста',misroutes:'Ошибки выбора режима',regressions:'Регрессии',review_defects:'Дефекты, найденные на ревью',review_rounds:'Запуски ревьюеров'}))b.append(stat(label,fmt(sum(rs.map(r=>r.summary[key])))));
+ b.append(stat('Этапы с повторным запуском роли',fmt(sum(rs.map(r=>r.summary.retry_steps)))),note('Повтор роли может быть плановым. Для затрат именно на исправления смотри отмеченные доработки.'));
+ view.append(a,b);
+}
+function versions(rs){
+ const current=db.pipeline;
+ const a=heading('Снимок при сборке отчёта','Версия '+current.version+' · '+(current.git_sha?'Git '+current.git_sha:'Git SHA пока нет')+(current.dirty?' · есть незакоммиченные правки':''));
+ a.append(note('SHA-256 · '+current.sha256),table(['Профиль','Модель','Рассуждения'],Object.entries(current.profiles).map(([name,v])=>[roles[name]||name,v.model,v.effort]),true));
+ const b=heading('Результаты версий','Каждый отпечаток показан отдельно. Нажми на строку, чтобы увидеть изменения относительно текущего снимка.');
+ const sets=new Map();
+ for(const r of rs){const key=r.pipeline.sha256;if(!sets.has(key))sets.set(key,[]);sets.get(key).push(r)}
+ if(!sets.size)b.append(note('Нет запусков с такими фильтрами.'));
+ for(const [hash,grouped] of sets){
+  const old=grouped[0].pipeline;
+  const d=el('details'),s=el('summary','',old.version+' · '+hash.slice(0,10)+' · прогонов '+grouped.length);
+  d.append(s);
+  const done=grouped.filter(r=>!r.partial&&r.status==='completed'),known=done.filter(r=>r.summary.clean!=null);
+  d.append(stat('Чистые прогоны',ratio(known.filter(r=>r.summary.clean).length,known.length)),stat('Медиана до приёмки',time(med(done.filter(pass).map(r=>r.summary.acceptance_s)))));
+  const names=[...new Set([...Object.keys(current.files),...Object.keys(old.files)])];
+  const changed=names.filter(k=>current.files[k]!==old.files[k]);
+  d.append(note(changed.length?'Изменены файлы · '+changed.join(', '):'Совпадает с текущей конфигурацией.'),note('SHA-256 · '+hash));
+  if(old.version===current.version&&hash!==current.sha256)d.append(el('div','notice','Разные отпечатки под одним номером версии. Проверь VERSION и историю изменений.'));
+  d.append(table(['Роль','На старте','Сейчас'],Object.entries(old.profiles).map(([k,v])=>[roles[k]||k,v.model+' / '+v.effort,current.profiles[k]?current.profiles[k].model+' / '+current.profiles[k].effort:'—'])));
+  b.append(d);
+ }
+ view.append(group('layout',a,b));
+}
+function compare(rs){
+ const chosen=rs.filter(r=>r.experiment);
+ const a=heading('Пары экспериментов','Пара определяется по эксперименту, ID задачи и ID пары. Сравнение учитывает только по одному принятому варианту A и B. Разница рассчитана как B − A.');
+ a.append(note('По умолчанию A проходит без отдельного ревью тестов, B — с успешным ревью до реализации. Для других гипотез используй ID эксперимента с префиксом GEN-. Проверь одинаковые входные данные и критерии. Метка не отменяет обязательные этапы Full.'),el('hr'),link('pipeline/experiment-demo.html','Посмотреть вымышленный пример ↗'));
+ const sets=new Map();
+ for(const r of chosen){const key=[r.experiment,r.task_id,r.pair].join(' · ');if(!sets.has(key))sets.set(key,[]);sets.get(key).push(r)}
+ if(!sets.size){a.append(empty('Нет связанных прогонов','При старте укажи --experiment, --pair, одинаковый --task и разные --variant A и B.'));view.append(a);return}
+ const good=[],bad=[];
+ const reviewedBeforeCode=r=>{
+  const code=r.steps.find(s=>['coder','coder_astra'].includes(s.role));
+  return code&&r.steps.some(s=>s.role==='test_reviewer'&&s.status==='ok'&&Date.parse(s.ended_at)<=Date.parse(code.started_at));
+ };
+ for(const [key,xs] of sets){
+  const A=xs.filter(x=>x.variant==='A'),B=xs.filter(x=>x.variant==='B');
+  let why='';
+  if(A.length>1||B.length>1)why='Несколько прогонов на вариант';
+  else if(xs.some(x=>x.status==='blocked'))why='Блокировка';
+  else if(!A.length||!B.length)why='Неполная пара';
+  else if(xs.some(x=>x.partial))why='Частичный замер';
+  else if(xs.some(x=>x.status!=='completed'||!pass(x)||x.summary.acceptance_s==null||x.ac_passed!==x.ac_total))why='Нет двух успешных приёмок';
+  else if(A[0].ac_total!==B[0].ac_total)why='Разное число критериев';
+  else if(!/^GEN-/i.test(A[0].experiment)&&(A[0].steps.some(s=>s.role==='test_reviewer')||!reviewedBeforeCode(B[0])||!A[0].steps.some(s=>['coder','coder_astra'].includes(s.role))))why='Не подтверждены условия ревью тестов';
+  else if(A[0].pipeline.git_sha!==B[0].pipeline.git_sha)why='Разные исходные коммиты';
+  if(why)bad.push([key,why,xs.map(x=>x.variant+' · '+statusNames[x.status]).join(', ')]);
+  else good.push([key,A[0],B[0]]);
+ }
+ const show=(a,b,unit=fmt)=>{
+  const v=a==null||b==null?null:Math.round((b-a)*1000000)/1000000;
+  return [unit(a),unit(b),v==null?'—':(v<0?'−':v>0?'+':'')+unit(Math.abs(v))];
+ };
+ const metrics=[['До приёмки',r=>r.summary.acceptance_s,time],['Доработка',r=>r.summary.rework_s,time],['Вмешательства',r=>r.summary.interventions,fmt],['Дефекты',r=>r.summary.defects,fmt],['Токены',r=>r.summary.tokens,fmt]];
+ a.append(stat('Пригодны для сравнения',ratio(good.length,sets.size)));
+ if(good.length){
+  const exp=[...new Set(good.map(([,r])=>r.experiment))];
+  for(const name of exp){
+   const ps=good.filter(([,r])=>r.experiment===name);
+   a.append(el('h3','',name+' · итог по парам ('+ps.length+')'),table(['Показатель','A','B','B − A'],metrics.map(([n,fn,format])=>[n,...show(total(ps.map(x=>fn(x[1]))),total(ps.map(x=>fn(x[2]))),format)]),true));
+  }
+ }
+ view.append(a);
+ if(bad.length){const b=heading('Исключены из сравнения','Обе стороны должны быть видны с текущими фильтрами.');b.append(table(['Пара','Причина','Состояние'],bad));view.append(b)}
+ for(const [key,a,b] of good){
+  const d=el('details','pair');d.open=good.length<=3;
+  d.append(el('summary','',key),note('A · '+a.run_id+' / '+a.pipeline.version+'   →   B · '+b.run_id+' / '+b.pipeline.version));
+  if(!a.pipeline.git_sha)d.append(note('Git SHA не записан. Одинаковую исходную базу нужно подтвердить отдельно.'));
+  if(a.ac_total==null)d.append(note('Число критериев не записано. Проверь совпадение вручную.'));
+  if(a.pipeline.dirty||b.pipeline.dirty)d.append(note('В начале прогона были локальные изменения. Проверь условия сравнения.'));
+  const steps=[...new Set([...a.steps,...b.steps].map(s=>s.role))];
+  const duration=(r,k)=>sum(r.steps.filter(s=>s.role===k).map(stepTime));
+  d.append(table(['Показатель','A','B','B − A'],metrics.map(([n,fn,format])=>[n,...show(fn(a),fn(b),format)]),true));
+  if(steps.length)d.append(table(['Время ролей','A','B','B − A'],steps.map(k=>[roles[k]||k,...show(duration(a,k),duration(b,k),time)]),true));
+  view.append(d);
+ }
+}
+const views={
+ overview:['Прогоны пайплайна','От постановки до приёмки. Время ожидания согласований показано отдельно.',overview],
+ agents:['Работа агентов','Какие этапы занимают время и где приходится возвращаться к задаче.',agents],
+ versions:['Версии пайплайна','Снимки сохраняются в начале каждого прогона. Редактирование правил не меняет историю.',versions],
+ experiments:['Сравнение A/B','Меняй по одному условию и проверяй обе версии на одинаковых задачах.',compare]
+};
+function draw(){
+ const key=Object.hasOwn(views,location.hash.slice(1))?location.hash.slice(1):'overview';
+ document.querySelectorAll('nav a').forEach(a=>{a.classList.toggle('on',a.hash==='#'+key);if(a.hash==='#'+key)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
+ const [name,sub,render]=views[key];
+ $('title').textContent=name;$('subtitle').textContent=sub;
+ const rs=runs.filter(r=>(!$('mode').value||$('mode').value===r.mode)&&(!$('state').value||$('state').value===r.status)&&(!$('release').value||$('release').value===r.pipeline.sha256));
+ $('sample').textContent='Выбрано '+rs.length+' из '+runs.length;view.replaceChildren();render(rs);
+}
+$('version').textContent='v'+db.pipeline.version;
+$('time').textContent=showTime(db.generated_at);
+if(db.skipped)$('alert').append(el('div','notice','Пропущено повреждённых записей — '+db.skipped+'. Проверь локальный каталог .metrics/runs.'));
+options('mode','Все режимы',['light','standard','full'].map(x=>[x,titleCase(x)]));
+options('release','Все версии',[...new Map(runs.map(r=>[r.pipeline.sha256,r.pipeline.version+' · '+r.pipeline.sha256.slice(0,8)]))]);
+options('state','Все статусы',Object.entries(statusNames).slice(0,5));
+$('reset').onclick=()=>{for(const key of ['mode','release','state'])$(key).value='';draw()};
+window.addEventListener('hashchange',draw);draw();
+</script></body></html>

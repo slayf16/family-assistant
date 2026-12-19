@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="ru"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Как устроена ИИ-команда · Family Assistant</title>
+<style>
+*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:22px}
+body{margin:0;color:#1b2944;background:#f6f7fb;font:16px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;overflow-wrap:anywhere}
+a{color:#5143bd;text-decoration:none;font-weight:600}a:hover{text-decoration:underline}
+.layout{width:min(1150px,93%);margin:28px auto;display:grid;grid-template-columns:224px minmax(0,1fr);gap:30px}
+nav{display:flex;flex-direction:column;position:sticky;top:24px;align-self:start;font-size:14px;gap:3px}
+nav a{font-weight:500;display:block;padding:7px 10px;color:#495773}nav .logo{font-size:17px;font-weight:740;color:#202847;padding-bottom:15px;letter-spacing:-.4px}nav a:hover,nav a.active{background:#e8e6ff;color:#4b3bba;border-radius:8px;text-decoration:none}
+nav .button{margin-top:16px;text-align:center;background:#5444c5;color:white;font-weight:630;border-radius:10px;padding:10px 12px}
+h1,h2,h3,p{margin:0}h1,h2,h3{line-height:1.16;letter-spacing:-.7px}h1{font-size:clamp(35px,5.3vw,60px);letter-spacing:-2px;max-width:720px}h2{font-size:clamp(25px,3vw,33px);margin-bottom:18px}h3{margin:26px 0 8px;font-size:20px}
+.hero,section{background:white;border:1px solid #e1e6f0;border-radius:20px;padding:clamp(20px,4vw,40px);margin-bottom:19px}
+.hero{background:#242343;color:#fff;border:0;position:relative;overflow:hidden;padding-block:42px}
+.hero p{color:#dfdff8;font-size:17px;max-width:690px;margin:17px 0 26px}.eyebrow{display:block;color:#5446c3;font-weight:720;font-size:11px;letter-spacing:1.6px;text-transform:uppercase;margin-bottom:12px}.hero .eyebrow{color:#bdb2ff}.hero a{display:inline-block;background:#fff;color:#2b245f;border-radius:10px;padding:10px 16px;font-size:14px;margin:5px 8px 0 0}.hero .secondary{background:#39375e;color:#fff}
+p{margin-top:12px;color:#34435e}li{margin-bottom:8px}ol,ul{padding-left:22px}li::marker{font-weight:650;color:#564bc0}
+code,pre{font:13px/1.65 ui-monospace,Menlo,monospace}code{background:#f1f0fc;color:#4a3da6;padding:2px 5px;border-radius:5px}
+pre{background:#17223c;color:#e3ebff;padding:22px 18px 16px;border-radius:13px;white-space:pre-wrap;overflow-wrap:anywhere;margin:12px 0}
+.snip{position:relative}.snip button{display:block;margin-left:auto;border:1px solid #d5d9ef;background:#fff;padding:6px 12px;border-radius:7px;font:600 13px system-ui;color:#4a3eb1;cursor:pointer}
+aside{padding:15px 19px;border-radius:0 10px 10px 0;background:#f2f1ff;border-left:3px solid #695ade;margin-top:18px;font-size:15px}
+aside.good{background:#e9f8f2;border-color:#208975}aside.warn{background:#fff5e8;border-color:#dd9243}
+table{width:100%;border-collapse:collapse;font-size:14px;line-height:1.45;margin:17px 0;text-align:left}th,td{padding:11px 9px;border-bottom:1px solid #e7eaf3;vertical-align:top}
+th{font-size:13px;color:#485979;background:#f3f5fa}td:first-child{font-weight:630}tr:last-child td{border-bottom:0}
+.flow{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:13px;font-weight:580;margin:15px 0;color:#6152c9}.flow span{padding:7px 10px;border:1px solid #dcd8ff;border-radius:8px;background:#f4f3ff}
+.pills{display:flex;flex-wrap:wrap;gap:9px;margin:16px 0}.pills a{border:1px solid #dadcf0;border-radius:8px;padding:6px 12px;font-size:14px}
+footer{padding:0 0 18px;font-size:13px;color:#65728c}
+@media(max-width:850px){.layout{display:block;width:min(94%,760px);margin-top:12px}nav{display:flex;flex-direction:row;flex-wrap:wrap;position:static;align-items:center;margin-bottom:12px}nav a{font-size:13px;padding:5px 7px}nav .logo{width:100%;padding-bottom:6px}nav .button{display:none}}
+@media(max-width:560px){body{font-size:15px}pre{font-size:12px;padding:15px 11px}section,.hero{padding:21px 16px}th,td{padding:8px 4px;font-size:13px}h1{letter-spacing:-1px}.hero p{font-size:15px}nav{gap:0}aside{padding:12px}.roles td:nth-child(2){font-size:12px}.pills a{font-size:13px}}
+@media print{body{background:white;color:black}.layout{display:block;margin:0 auto;width:100%}nav,button,.snip button{display:none}.hero,section{color:black;background:white;border:0;padding:15px;margin:0}.hero p,.hero .eyebrow{color:black}pre{color:black;background:#eee}h2,h3{break-after:avoid}tr,pre{break-inside:avoid}a{color:#333}}
+</style></head>
+<body><div class="layout">
+<nav aria-label="Главы"><a class="logo" href="#top">Family Assistant</a>
+<a href="#start">01 · Быстрый старт</a><a href="#modes">02 · Три режима</a><a href="#roles">03 · ИИ-команда</a>
+<a href="#practice">04 · Практикум</a><a href="#dashboard">05 · Читаем отчёт</a><a href="#versions">06 · Версии</a>
+<a href="#experiments">07 · Эксперименты</a><a href="#care">08 · Восстановление</a>
+<a class="button" href="dashboard.html">Открыть дашборд ↗</a></nav>
+<main id="top">
+<div class="hero"><span class="eyebrow">Учебник · Версия 1.0.0</span>
+<h1>Как работает твоя ИИ‑команда</h1>
+<p>Пройдём путь от сообщения «Почини сортировку покупок» до отчёта. Разберём, когда подключается каждый агент, где уходит время и как проверить пользу отдельного ревью.</p>
+<a href="dashboard.html">Мои прогоны ↗</a><a class="secondary" href="pipeline/experiment-demo.html">Смотреть демо A/B ↗</a></div>
+
+<section id="start"><span class="eyebrow">01 · Для владельца проекта</span><h2>С чего начать</h2>
+<p>Открой папку <code>family-assistant</code> на Рабочем столе как проект. Чтобы посмотреть результаты без запуска Codex, дважды щёлкни по <a href="dashboard.html">dashboard.html</a>. Файл открывается в браузере локально. Перезагрузи вкладку после новой записи.</p>
+<ol><li>Поставь задачу обычными словами. Оркестратор назовёт режим, причину выбора и проверки. Ты можешь указать режим заранее.</li>
+<li>В Full открой HTML-план, проверь границы задачи, поведение и критерии приёмки. Явно утверди текущую версию. Позже просмотри ручные сценарии.</li>
+<li>В конце оркестратор сообщает ID прогона, результаты и ссылку на созданный MR. Найди ID в журнале. Раскрой строку и посмотри, кто работал и пришлось ли что-то переделывать.</li></ol>
+<aside><b>Кто собирает данные.</b> В <a href="AGENTS.md">AGENTS.md</a> оркестратору поручено вызывать локальную команду для каждой задачи. Утилита сама ставит время, фиксирует версию, считает показатели и собирает HTML. Фонового наблюдения за чатами нет. Если команду не вызвали, данных об этапе не будет.</aside>
+<h3>Если журнал пуст</h3>
+<p>Открой Терминал. Для команд нужен Python 3.11 или новее на macOS или Linux. Сторонние пакеты, ключи API и сервер не нужны. Первые команды проверяют конфигурацию и пересобирают отчёт без создания задачи.</p>
+<pre>cd ~/Desktop/family-assistant
+python3 --version
+python3 pipeline/metrics.py version
+python3 pipeline/metrics.py report</pre>
+<p>После клонирования отчёт появится по команде <code>report</code>. Для первого знакомства лучше использовать вымышленную историю из <a href="pipeline/experiment-demo.html">демо</a> или <a href="#practice">практикума</a>.</p>
+<p>Для обычной разработки нужны первоначальный коммит на <code>develop</code> и доступный <code>origin/develop</code>. Локальная диагностика работает и без них. Тогда у версии не будет Git SHA. Установка сборщика не создаёт удалённый репозиторий.</p></section>
+
+<section id="modes"><span class="eyebrow">02 · Выбор процесса</span><h2>Одна строка тоже может требовать Full</h2>
+<table><thead><tr><th>Режим</th><th>Пример</th><th>Что проверяем</th></tr></thead><tbody>
+<tr><td>Light</td><td>Исправить опечатку в подписи.</td><td>Кодер, проверка текста или экрана, независимое ревью.</td></tr>
+<tr><td>Standard</td><td>Вернуть сортировку списка по уже утверждённому правилу.</td><td>Краткий план в чате, тест на дефект, исправление, общее ревью кода и тестов. Ручная проверка нужна для видимых изменений или пробелов в автотестах.</td></tr>
+<tr><td>Full</td><td>Добавить общий календарь или изменить видимость личных событий.</td><td>Спецификация и утверждение HTML-плана, два автора тестов, оба ревью и ручной прогон.</td></tr></tbody></table>
+<p>Для новых требований, API, БД, интеграций, прав, параллельных изменений и неясной постановки выбираем Full. Если обнаружился новый риск, оркестратор объясняет повышение режима и восполняет пропущенные этапы. Для понижения требуется твоё согласие.</p>
+<h3>Как совместить SDD и TDD</h3>
+<p>В SDD сначала задаём наблюдаемый результат. Например, <b>AC-01</b> означает «при повторной доставке одного обновления в списке остаётся одна покупка». В TDD сначала воспроизводим нарушение тестом, затем вносим исправление и снова проверяем поведение.</p>
+<div class="flow"><span>RED · тест ловит дефект</span>→<span>GREEN · тест проходит</span>→<span>REFACTOR · улучшаем код</span></div>
+<p>Невозможность запустить окружение не доказывает RED. Если тест ошибочен, его возвращают автору. Нельзя отключать проверки ради положительного результата.</p>
+<p>Основной checkout остаётся на <code>develop</code>. Перед новой задачей оркестратор проверяет чистоту и обновляет базу, создаёт отдельную ветку и worktree. В конце публикует ветку и создаёт MR в <code>develop</code>. Слияние выполняется по отдельной просьбе. Журнал общий, поэтому после удаления рабочего дерева история остаётся.</p></section>
+
+<section id="roles"><span class="eyebrow">03 · Восемь профилей и оркестратор</span><h2>Кто за что отвечает</h2>
+<p>Настройки основной сессии лежат в <a href=".codex/config.toml">.codex/config.toml</a>. По умолчанию оркестратор — Sol 6.2 Ultra. Он передаёт исходный запрос, ограничения, актуальный план, результаты и путь рабочего дерева. Только он ведёт журнал и отвечает за Git.</p>
+<table class="roles"><thead><tr><th>Профиль</th><th>Модель</th><th>Что возвращает</th></tr></thead><tbody>
+<tr><td><a href=".codex/agents/analyst.toml">analyst</a></td><td>Astra 6.3 High</td><td>В Plan определяет критерии и готовит HTML.</td></tr>
+<tr><td><a href=".codex/agents/unit_test_writer.toml">unit_test_writer</a></td><td>Astra 6.3 High</td><td>Юнит-тесты и доказательство RED.</td></tr>
+<tr><td><a href=".codex/agents/manual_case_writer.toml">manual_case_writer</a></td><td>Sol 6.2 High</td><td>Ручные сценарии TC и вымышленные данные. Работает параллельно с автором тестов.</td></tr>
+<tr><td><a href=".codex/agents/test_reviewer.toml">test_reviewer</a></td><td>Astra 6.3 High</td><td>Независимо проверяет оба набора тестов в /review.</td></tr>
+<tr><td><a href=".codex/agents/coder.toml">coder</a></td><td>Sol 6.2 High</td><td>Исправление и повторный прогон.</td></tr>
+<tr><td><a href=".codex/agents/coder_astra.toml">coder_astra</a></td><td>Astra 6.3 High</td><td>Продолжает работу зашедшего в тупик кодера после остановки его правок.</td></tr>
+<tr><td><a href=".codex/agents/code_reviewer.toml">code_reviewer</a></td><td>Astra 6.3 High</td><td>В /review ищет расхождения с запросом, регрессии, гонки и уязвимости.</td></tr>
+<tr><td><a href=".codex/agents/manual_tester.toml">manual_tester</a></td><td>Luna Max</td><td>Фактические результаты PASS, FAIL или BLOCKED на проверенной версии.</td></tr>
+</tbody></table>
+<p>Профиль задаёт нужные параметры. В дашборде «Назначено» берётся из файла на старте, «Подтверждено» — из фактически известных данных запуска. Обычная передача задачи субагенту сама по себе не включает Plan или /review. Если клиент не позволяет применить режим, оркестратор сообщает об ограничении.</p>
+<aside class="good"><b>Передача работы в Full.</b> После утверждения плана оба автора готовят проверки. Ты получаешь ручные кейсы на ревью. Дальше идут проверка тестов, код, полный прогон, проверка кода и независимая приёмка. При дефекте команде возвращаются шаги воспроизведения. В MR связываем AC, тест, TC и результат.</aside></section>
+
+<section id="practice"><span class="eyebrow">04 · Практика за пять минут</span><h2>Запиши учебный прогон</h2>
+<p>Это имитация готовых фактов для знакомства с CLI. Она не запускает платные модели. Все команды этого раздела выполняй подряд в одной вкладке Терминала. Первая группа создаст временную копию без реальных данных.</p>
+<pre data-lab>cd ~/Desktop/family-assistant
+lab=$(mktemp -d)
+mkdir -p "$lab/.codex"
+cp AGENTS.md guide.html "$lab/"
+cp -R pipeline "$lab/"
+cp -R .codex/agents .codex/config.toml "$lab/.codex/"
+cd "$lab"
+python3 pipeline/metrics.py start LAB-01 standard --task SHOP-7
+python3 pipeline/metrics.py begin LAB-01 red unit_test_writer
+python3 pipeline/metrics.py end LAB-01 red ok --tokens 1200</pre>
+<p>Задача <code>SHOP-7</code> может иметь несколько прогонов. <code>LAB-01</code> указывает на один конкретный прогон. Этап <code>red</code> завершён успешно, потому что автор смог показать ошибку. Тест на старой реализации при этом должен падать.</p>
+<pre data-lab>python3 pipeline/metrics.py begin LAB-01 fix coder --model gpt-6.2-sol --effort high
+python3 pipeline/metrics.py end LAB-01 fix ok --tokens 2400
+python3 pipeline/metrics.py begin LAB-01 check checks
+python3 pipeline/metrics.py end LAB-01 check ok --tokens 0
+python3 pipeline/metrics.py begin LAB-01 review code_reviewer
+python3 pipeline/metrics.py end LAB-01 review ok --tokens 800
+python3 pipeline/metrics.py begin LAB-01 qa manual_tester
+python3 pipeline/metrics.py end LAB-01 qa ok --tokens 400
+python3 pipeline/metrics.py event LAB-01 qa-1 accept_pass
+python3 pipeline/metrics.py finish LAB-01 completed --tokens 200 --ac-total 2 --ac-passed 2
+python3 pipeline/metrics.py show LAB-01
+pwd</pre>
+<p>Скопируй путь из последней строки. В Finder нажми ⌘⇧G, вставь путь и открой <code>dashboard.html</code>. В этой учебной папке нет репозитория и MR.</p>
+<aside class="good"><b>Проверка себя.</b> Ожидается один чистый прогон, два выполненных критерия и 5 000 токенов. Здесь 200 — только собственный расход оркестратора. Время определяется реальной скоростью ввода команд, поэтому его нельзя сравнивать с рабочими задачами.</aside>
+<h3>Что изменится, если пришлось вмешаться</h3>
+<pre data-lab>python3 pipeline/metrics.py start LAB-02 standard --task SHOP-7
+python3 pipeline/metrics.py event LAB-02 help-1 intervention
+python3 pipeline/metrics.py event LAB-02 qa-1 accept_fail
+python3 pipeline/metrics.py event LAB-02 bug-1 defect
+python3 pipeline/metrics.py begin LAB-02 redo coder --rework
+python3 pipeline/metrics.py end LAB-02 redo ok
+python3 pipeline/metrics.py event LAB-02 qa-2 accept_pass
+python3 pipeline/metrics.py finish LAB-02 completed</pre>
+<p>Обнови вкладку. Чистым останется один прогон из двух. Сумма токенов станет неизвестной, хотя у первого прогона по-прежнему сохранено 5 000. Отсутствие цифр не означает нулевой расход. Чтобы вернуться к проекту, выполни <code>cd ~/Desktop/family-assistant</code>.</p>
+</section>
+<section id="dashboard"><span class="eyebrow">05 · Четыре вкладки</span><h2>Как читать отчёт</h2>
+<div class="pills"><a href="dashboard.html#overview">Обзор</a><a href="dashboard.html#agents">Агенты</a><a href="dashboard.html#versions">Версии</a><a href="dashboard.html#experiments">Сравнение A/B</a></div>
+<p>Сначала выбери режим и версию. Фильтры действуют на все вкладки, включая обе стороны сравнения. Кнопка «Сбросить» возвращает все записи. Даты в JSON хранятся в UTC. Браузер показывает местное время.</p>
+<h3>Обзор. Можно ли доверить команде задачу?</h3>
+<p>Сравни чистую приёмку и обычное прохождение с первой попытки. Если второе значение выше, часть задач была спасена вмешательством человека. Проверь объём выборки и блокировки. В показателях завершённых задач нет остановленных и частичных запусков, в журнале они остаются.</p>
+<table><thead><tr><th>Показатель</th><th>Как интерпретировать</th></tr></thead><tbody>
+<tr><td>Чистый прогон</td><td>Полный замер, задача завершена, первая независимая приёмка успешна, нет пропущенного дефекта и внеплановой помощи. Знаменатель — завершённые полные прогоны с зафиксированной приёмкой.</td></tr>
+<tr><td>До приёмки</td><td>От старта журнала до первого успешного accept_pass минус ожидания. Медиана считается для принятых задач. До MR — календарное время от старта до первого события mr, включая ожидание.</td></tr>
+<tr><td>Доработка</td><td>Объединение интервалов с флагом --rework без ожиданий. Доля доработок для одного прогона равна rework_s / active_s, если active_s больше нуля.</td></tr>
+<tr><td>Критерии</td><td>Доля выполненных критериев среди явно измеренных. Один тест может покрывать несколько критериев, число тестов здесь не используется.</td></tr>
+<tr><td>Качество ревью</td><td>Отдельно фиксируй каждое замечание и его подтверждение. Сравни число подтверждений с числом замечаний. Дефекты, дошедшие до приёмки, делим на сумму уникальных дефектов на ревью и на первой приёмке. Если знаменатель нулевой, увидишь прочерк.</td></tr>
+<tr><td>Токены</td><td>Суммируются только непересекающиеся измерения. При пропуске хотя бы одного из нужных значений итог неизвестен. Подписку в рубли или доллары отчёт не пересчитывает.</td></tr>
+</tbody></table>
+<h3>Агенты. Где теряется время?</h3>
+<p>Здесь видны запуски, ошибки, доработки и время каждой роли. Если два автора тестов работают одновременно 10 и 8 минут, они занимают 10 минут общего времени и дают 18 минут суммарной занятости. Сам по себе повторный запуск роли не означает ошибку. Для доработки нужен явный флаг.</p>
+<aside>Допустим, команда ждёт твоего ответа с 12:05 до 12:15. Открой этап роли <code>wait</code> только если работа действительно приостановлена. Твои две минуты активного чтения можно отдельно передать в <code>finish --human-seconds 120</code>. Плановое согласование не записывай как помощь.</aside>
+<h3>Журнал. Почему прошлая задача затянулась?</h3>
+<p>На «Обзоре» раскрой задачу. Найди первый неудачный этап, посмотри на дальнейшие события и время доработки. Замечание <code>review_finding</code> и подтверждение <code>review_confirmed</code> получают разные ID. Если один баг воспроизводится в трёх кейсах, у него один ID <code>defect</code>. Для события о потере требования используй <code>context_loss</code>, для зацикливания — <code>loop</code>. Полный справочник есть в <a href="pipeline/AGENTS.md">инструкции модуля</a>.</p></section>
+
+<section id="versions"><span class="eyebrow">06 · Воспроизводимость</span><h2>Что изменилось между версиями</h2>
+<p>Прогон сохраняет три ориентира. Версия <code>1.0.0</code> обозначает набор правил выпуска. Git SHA указывает на коммит проекта, если он существует. SHA-256 отражает содержимое инструкций, профилей и кода измерений на момент старта. Даже до коммита изменение модели даёт другой отпечаток.</p>
+<p>Открой <a href="dashboard.html#versions">«Версии»</a>. Раскрой нужный снимок, сравни файлы и назначенные модели. Два отпечатка под одним номером говорят о том, что локальная конфигурация менялась. Сравнивай результаты по конкретному отпечатку. Старый снимок хранит хеши и параметры, восстановление полного старого кода требует истории Git.</p>
+<h3>Пример выпуска 1.1.0</h3>
+<ol><li>Сформулируй гипотезу. Например, смена модели кодера сокращает доработки без потери качества.</li>
+<li>В рабочей ветке поменяй один параметр в нужном профиле. Укажи <code>1.1.0</code> в <a href="pipeline/VERSION">VERSION</a> и допиши запись в <a href="pipeline/CHANGELOG.md">историю</a>. Повышай третью цифру для исправления, вторую для совместимой новой возможности и первую для несовместимого изменения.</li>
+<li>Выполни команды ниже. Сравни отпечаток с прошлым. В MR опиши гипотезу и ожидаемый эффект. Ранее начатый прогон останется на исходной версии.</li></ol>
+<pre>python3 pipeline/metrics.py version
+python3 -B -m unittest discover -s pipeline/tests -v
+python3 pipeline/metrics.py report</pre>
+<p>Сводка отчёта рассчитывается установленным генератором. Для сравнения после изменения формул проверь совместимость выпусков. У полей записи есть отдельная <a href="pipeline/run.schema.json">схема JSON</a>. Текущий номер формата — 1.</p></section>
+
+<section id="experiments"><span class="eyebrow">07 · Эксперимент</span><h2>Окупается ли ревью тестов?</h2>
+<p>В <a href="pipeline/experiment-demo.html">демо на шести вымышленных парах</a> ревью заняло 23 минуты, доработки сократились на 22 минуты, чистых прогонов стало пять вместо трёх. По демонстрации нельзя судить о наших моделях. Для ответа нужны собственные парные измерения.</p>
+<ol><li>Возьми уже завершённую задачу. Подготовь два изолированных worktree одного репозитория от одного коммита с теми же входами и критериями. Так оба прогона попадут в общий журнал. Отложи отдельные контрольные сценарии для независимой приёмки. Не передавай второй команде решение первой.</li>
+<li>Для эксперимента на Standard в варианте A оставь только совместное финальное ревью, в B добавь независимую проверку тестов до кодера. На новых задачах Full обязательные проверки сохраняются. Метки A и B сами по себе не запускают роли и не отменяют правила.</li>
+<li>Открывай прогоны командами ниже по одной в соответствующей копии. Веди обычный журнал. В каждом варианте зафиксируй фактические этапы, независимую приёмку и завершение.</li></ol>
+<pre>python3 pipeline/metrics.py start SHOP-7-A standard --task SHOP-7 --experiment EXP-01 --pair P1 --variant A
+python3 pipeline/metrics.py start SHOP-7-B standard --task SHOP-7 --experiment EXP-01 --pair P1 --variant B</pre>
+<p>Для другого вопроса, например «нужна ли более сильная модель кодера», используй имя вроде <code>GEN-CODER</code>. В этом случае отчёт не проверяет наличие ревью тестов в B. Чередуй порядок вариантов. Для нового повтора создай новый ID пары. Нельзя смешивать различные гипотезы под одним именем.</p>
+<p>Готовые примеры последовательностей есть в TC-08 <a href="specs/PIPE-001/manual-cases.md">ручных сценариев</a>. В рабочем отчёте A/B данные берутся из журналов. В демонстрации отдельно открывается упрощённый массив JSON, поэтому полный журнал одного прогона для импорта в демо не подходит.</p>
+<aside class="warn"><b>Проверяй исключённые пары.</b> Дубликаты вариантов, отсутствие B, блокировка, частичное измерение, разные коммиты и разное число критериев мешают корректному сравнению. Даже при совпадении числа критериев проверь их содержание. Результат B − A ниже нуля означает сокращение времени, дефектов или расхода. Критичный дефект рассматривай отдельно, даже если эксперимент ускорил работу.</aside></section>
+
+<section id="care"><span class="eyebrow">08 · Памятка</span><h2>Что делать, если сбор прервался</h2>
+<table><thead><tr><th>Ситуация</th><th>Действие</th></tr></thead><tbody>
+<tr><td>Закрылась вкладка</td><td>Открой dashboard.html заново. Если в журнале устаревшие длительности, выполни <code>report</code>. Отчёт является снимком на момент последней записи.</td></tr>
+<tr><td>Оборвался запуск</td><td>Проверь <code>show RUN</code>. Если шаг уже есть, продолжай с его ID. Закрой его фактическим результатом ok, failed или blocked. Для повторной попытки открой новый STEP с --rework. Не приписывай неизвестное время агенту.</td></tr>
+<tr><td>Сбор начат поздно</td><td>Выполни <code>start RUN full --partial</code>, подставив нужный режим. В отчёте будет пометка неполного измерения. Не придумывай прошлые события.</td></tr>
+<tr><td>Не создался MR</td><td>Не ставь событие mr. Сохрани ветку. Если работа остановлена окончательно, закрой открытые этапы и запиши finish со статусом blocked. Простой перерыв удобнее оставить в running с этапом wait.</td></tr>
+<tr><td>Конфликт или повтор</td><td>Повтор той же команды с тем же ID безопасен. Если изменились параметры, проверь исходный JSON. Для нового факта выбери другой ID. Завершённый прогон не редактируй.</td></tr>
+<tr><td>Повреждён JSON</td><td>Для отчёта файл будет пропущен. Сохрани локальную резервную копию, проверь источник и восстанови из доверенной копии. После восстановления выполни report.</td></tr>
+<tr><td>Доступ к основной папке закрыт</td><td>Для записи из worktree нужны права на общий каталог .metrics и обновление dashboard.html в основной папке. Обратись за точечным разрешением. Не заводи вторую историю в случайном каталоге.</td></tr></tbody></table>
+<h3>Какие данные остаются</h3>
+<p>На диске основной папки лежат <code>.metrics/runs/RUN.json</code> и локальный <code>dashboard.html</code>. Оба исключены из Git. Внутри HTML есть вся сохранённая выборка. Фильтр только меняет представление. Не отсылай файл как публичный отчёт и не помещай в идентификаторы персональные данные, токены доступа, тексты задач и голоса.</p>
+<p>В Git идут исходники в <code>pipeline/</code>, инструкции, учебник, план и тесты. В рабочем дереве могут быть собственные правила, поэтому запускай CLI именно в нём. Для обычной команды без активного репозитория хранилищем будет папка самого проекта.</p>
+<div class="pills"><a href="AGENTS.md">Общие правила</a><a href="pipeline/AGENTS.md">Команды CLI</a><a href="specs/PIPE-001/plan.html">Критерии PIPE-001</a><a href="dashboard.html">Мои прогоны ↗</a></div></section>
+<footer>Family Assistant · Учебник пайплайна 1.0.0 · Для чтения без сети. Справочник можно распечатать через меню браузера.</footer>
+</main></div>
+<script>
+for(const pre of document.querySelectorAll('pre')){
+ const box=document.createElement('div'),button=document.createElement('button');
+ box.className='snip';pre.before(box);box.append(pre,button);button.textContent='Копировать команды';
+ button.onclick=async()=>{try{await navigator.clipboard.writeText(pre.textContent);button.textContent='Скопировано'}catch{
+ const r=document.createRange();r.selectNodeContents(pre);const s=getSelection();s.removeAllRanges();s.addRange(r);button.textContent='Выделено · нажми ⌘C'}
+ setTimeout(()=>button.textContent='Копировать команды',2300)};
+}
+const links=[...document.querySelectorAll('nav a[href^="#"]')];
+function mark(){let selected=links[0];for(const a of links)if(document.querySelector(a.hash).getBoundingClientRect().top<=100)selected=a;for(const a of links)a.classList.toggle('active',a===selected)}
+window.addEventListener('scroll',mark,{passive:true});mark();
+</script></body></html>
