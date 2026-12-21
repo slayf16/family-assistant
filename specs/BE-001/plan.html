@@ -1,0 +1,696 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>BE-001 · Локальный сервер семейного помощника</title>
+  <style>
+    :root {
+      color-scheme: light dark;
+      --bg: #f5f7fa;
+      --paper: #ffffff;
+      --text: #202c3b;
+      --muted: #526379;
+      --accent: #145e59;
+      --border: #d7dfe7;
+      --soft: #edf6f3;
+      --code: #eef1f5;
+      --warn-bg: #fff5dd;
+      --warn: #714b0b;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font: 16px/1.6 system-ui, -apple-system, sans-serif;
+    }
+    main {
+      max-width: 900px;
+      margin: 32px auto;
+      padding: clamp(18px, 5vw, 48px);
+      background: var(--paper);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+    }
+    header { padding-bottom: 20px; }
+    h1, h2, h3, h4 { line-height: 1.28; }
+    h1 { font-size: clamp(1.65rem, 5vw, 2.4rem); margin: 12px 0; }
+    h2 {
+      margin: 0 0 20px;
+      padding-top: 28px;
+      border-top: 2px solid var(--border);
+      font-size: 1.6rem;
+    }
+    h3 { margin: 28px 0 10px; font-size: 1.18rem; }
+    h4 { margin: 0 0 10px; font-size: 1.02rem; }
+    p { margin: 8px 0 12px; }
+    ul, ol { padding-left: 1.35rem; }
+    li { margin: 7px 0; }
+    a { color: var(--accent); text-underline-offset: 3px; }
+    code, pre {
+      font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+      font-size: .91em;
+      background: var(--code);
+      border-radius: 5px;
+      overflow-wrap: anywhere;
+    }
+    code { padding: .12em .3em; }
+    pre { padding: 14px; white-space: pre-wrap; }
+    pre code { padding: 0; background: transparent; }
+    .meta, .sources { color: var(--muted); font-size: .9rem; }
+    .meta { font-weight: 650; letter-spacing: .03em; }
+    .lead { font-size: 1.08rem; }
+    .note, .warning {
+      margin: 18px 0;
+      padding: 14px 18px;
+      border-left: 4px solid var(--accent);
+      border-radius: 0 8px 8px 0;
+      background: var(--soft);
+    }
+    .warning {
+      border-color: var(--warn);
+      background: var(--warn-bg);
+      color: var(--warn);
+    }
+    .note p:last-child, .warning p:last-child { margin-bottom: 0; }
+    .ac {
+      margin: 12px 0;
+      padding: 16px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      break-inside: avoid;
+    }
+    .ac h4 { color: var(--accent); }
+    .ac p { margin: 5px 0; }
+    .refs { font-size: .88rem; font-weight: 600; color: var(--accent); }
+    section + section { margin-top: 36px; }
+    @media (max-width: 600px) {
+      main { margin: 0; border: 0; border-radius: 0; }
+      .ac { padding: 13px; }
+      .note, .warning { padding: 12px; }
+    }
+    .plan-diagram { margin: 0 0 24px; }
+    .plan-diagram figcaption { margin: 0 0 10px; }
+    .plan-diagram figcaption h3 { margin: 0; }
+    .architecture-flow, .sequence-actors, .sequence-messages, .sequence-outcomes {
+      display: grid;
+      min-width: 0;
+    }
+    .architecture-flow {
+      grid-template-columns: minmax(0, .8fr) max-content minmax(0, 1.25fr) max-content minmax(0, 1fr) max-content minmax(0, 1fr);
+      align-items: stretch;
+      gap: 8px;
+    }
+    .architecture-launch, .architecture-node, .sequence-panel {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--bg);
+    }
+    .architecture-launch {
+      margin: 0 0 8px;
+      padding: 8px 12px;
+      font-size: .9rem;
+    }
+    .architecture-node {
+      display: grid;
+      align-content: center;
+      gap: 3px;
+      min-width: 0;
+      padding: 9px;
+      text-align: center;
+      line-height: 1.3;
+    }
+    .architecture-node small, .architecture-arrow { color: var(--muted); }
+    .architecture-node code { justify-self: center; }
+    .architecture-node--server > code { font-size: .79rem; }
+    .sequence-db-short { display: none; }
+    .architecture-node--server {
+      border-color: var(--accent);
+      background: var(--soft);
+    }
+    .architecture-arrow {
+      align-self: center;
+      display: grid;
+      justify-items: center;
+      gap: 1px;
+      font-size: .8rem;
+      line-height: 1.2;
+    }
+    .architecture-arrow::after { content: "→"; color: var(--accent); font-size: 1.25rem; }
+    .architecture-contract { margin: 6px 0 0; color: var(--muted); font-size: .86rem; }
+    .sequence-panel { overflow: hidden; padding: 10px; }
+    .sequence-actors, .sequence-messages {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      text-align: center;
+    }
+    .sequence-actors {
+      position: relative;
+      z-index: 1;
+      gap: 4px;
+      margin: 0 0 7px;
+      font-size: .83rem;
+    }
+    .sequence-actors strong {
+      padding: 5px 2px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      background: var(--paper);
+    }
+    .sequence-messages {
+      grid-template-areas:
+        "https https . ."
+        ". http http ."
+        ". . sql sql"
+        "budget budget budget budget"
+        "outcomes outcomes outcomes outcomes"
+        ". api-response api-response ."
+        "client-response client-response . ."
+        "recovery recovery recovery recovery";
+      row-gap: 8px;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+      background: linear-gradient(90deg, transparent calc(50% - .5px), var(--border) 0  calc(50% + .5px), transparent 0) 0 0 / 25% 100%;
+    }
+    .sequence-messages > li { margin: 0; }
+    .sequence-arrow {
+      position: relative;
+      display: flex;
+      justify-content: center;
+      margin: 0 25%;
+      padding: 0 0 3px;
+      border-bottom: 2px solid var(--accent);
+      color: var(--accent);
+      font-size: .8rem;
+      line-height: 1.3;
+      white-space: nowrap;
+    }
+    .sequence-arrow::after {
+      position: absolute;
+      right: -1px;
+      bottom: -5px;
+      width: 0;
+      height: 0;
+      border: 4px solid transparent;
+      border-left: 6px solid currentColor;
+      border-right: 0;
+      content: "";
+    }
+    .sequence-arrow code { background: var(--bg); font-size: inherit; }
+    .sequence-https { grid-area: https; }
+    .sequence-http { grid-area: http; }
+    .sequence-sql { grid-area: sql; }
+    .sequence-response--api { grid-area: api-response; }
+    .sequence-response--client { grid-area: client-response; }
+    .sequence-response .sequence-arrow::after {
+      right: auto;
+      left: -1px;
+      border-right: 6px solid currentColor;
+      border-left: 0;
+    }
+    .sequence-budget {
+      grid-area: budget;
+      justify-self: center;
+      padding: 1px 5px;
+      border-radius: 5px;
+      background: var(--bg);
+      color: var(--muted);
+      font-size: .82rem;
+    }
+    .sequence-outcomes {
+      grid-area: outcomes;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 6px;
+    }
+    .sequence-outcome, .sequence-recovery {
+      padding: 7px 5px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      background: var(--soft);
+      line-height: 1.35;
+    }
+    .sequence-outcome--unavailable { background: var(--warn-bg); }
+    .sequence-outcome small, .sequence-outcome strong { display: block; }
+    .sequence-recovery {
+      grid-area: recovery;
+      background: var(--paper);
+      font-size: .87rem;
+    }
+    .sequence-recovery p { margin: 2px 0 0; }
+    .diagram-assistive {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+    @media (max-width: 700px) {
+      .architecture-flow { grid-template-columns: 1fr; gap: 5px; }
+      .architecture-node { padding: 7px 8px; }
+      .architecture-arrow { grid-auto-flow: column; justify-self: center; align-items: center; gap: 5px; }
+      .architecture-arrow::after { content: "↓"; }
+    }
+    @media (max-width: 380px) {
+      .sequence-db-full { display: none; }
+      .sequence-db-short { display: inline; }
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #111820;
+        --paper: #19232e;
+        --text: #e5ebf1;
+        --muted: #afbdce;
+        --accent: #82d9c8;
+        --border: #354557;
+        --soft: #193733;
+        --code: #283644;
+        --warn-bg: #3b301c;
+        --warn: #f1ce86;
+      }
+    }
+    @media print {
+      main { margin: 0; max-width: none; padding: 0; border: 0; }
+      h2, h3, h4 { break-after: avoid; }
+    }
+  </style>
+</head>
+<body>
+<main>
+  <header>
+    <div class="meta">BE-001 · FULL · ЭТАП 0 · ВЕРСИЯ 1.2</div>
+    <h1>Локальный сервер семейного помощника</h1>
+    <p class="lead">Локальный API по HTTPS с тестовой PostgreSQL. Первый запрос проверяет готовность сервера и базы.</p>
+    <p class="meta">19 декабря 2026 года · Проект на согласование</p>
+    <p class="sources">
+      Основание —
+      <a href="../../family-assistant-v4.html#s5">§5. Архитектура</a>,
+      <a href="../../family-assistant-v4.html#s6">§6. Подготовка проекта</a>,
+      <a href="../../family-assistant-v4.html#s7">§7. Этапы разработки</a>
+      и <a href="../../AGENTS.md">действующие инструкции проекта</a>. <a href="https://caddyserver.com/docs/automatic-https#local-https">Локальный HTTPS в Caddy</a> · <a href="https://curl.se/docs/sslcerts.html">Проверка сертификата в curl</a>.
+    </p>
+    <nav>
+      <a href="#architecture-diagram">Схемы</a> ·
+      <a href="#spec">1. Спецификация</a> ·
+      <a href="#implementation">2. План реализации</a>
+    </nav>
+  </header>
+
+  <section id="spec">
+    <h2>1. Спецификация</h2>
+
+    <figure class="plan-diagram" id="architecture-diagram" aria-labelledby="architecture-caption">
+      <figcaption id="architecture-caption"><h3>Крупноблочная архитектура</h3></figcaption>
+      <p class="architecture-launch"><code>make dev</code> запускает Caddy, Rust-сервер и PostgreSQL в Docker Compose.</p>
+      <div class="architecture-flow">
+        <div class="architecture-node">
+          <strong>Клиент</strong>
+          <small>Браузер или <code>curl</code></small>
+        </div>
+        <div class="architecture-arrow">HTTPS<span class="diagram-assistive"> к Caddy</span></div>
+        <div class="architecture-node architecture-node--server">
+          <strong>Caddy</strong>
+          <code>https://localhost:8443</code>
+          <small>На хосте <code>127.0.0.1:8443</code></small>
+        </div>
+        <div class="architecture-arrow">HTTP<span class="diagram-assistive"> к Axum</span></div>
+        <div class="architecture-node">
+          <strong>Rust-сервер</strong>
+          <small>Axum · Tokio · пул SQLx</small>
+          <small>В сети Compose</small>
+        </div>
+        <div class="architecture-arrow">SQL<span class="diagram-assistive"> к PostgreSQL</span></div>
+        <div class="architecture-node">
+          <strong>PostgreSQL</strong>
+          <small>В сети Compose</small>
+        </div>
+      </div>
+      <p class="architecture-contract"><code>contracts/openapi.yaml</code> описывает операцию <code>GET /health</code> и её ответы.</p>
+    </figure>
+
+    <figure class="plan-diagram" id="sequence-diagram" aria-labelledby="sequence-caption">
+      <figcaption id="sequence-caption"><h3>Последовательность проверки <code>/health</code></h3></figcaption>
+      <div class="sequence-panel">
+        <div class="sequence-actors" aria-hidden="true">
+          <strong>Клиент</strong>
+          <strong>Caddy</strong>
+          <strong>Axum</strong>
+          <strong><span class="sequence-db-full">PostgreSQL</span><span class="sequence-db-short">БД</span></strong>
+        </div>
+        <ol class="sequence-messages" role="list">
+          <li class="sequence-https">
+            <span class="diagram-assistive">Клиент отправляет Caddy запрос GET /health по HTTPS.</span>
+            <div class="sequence-arrow" aria-hidden="true"><code>GET /health</code></div>
+          </li>
+          <li class="sequence-http">
+            <span class="diagram-assistive">Caddy передаёт GET /health в Axum по HTTP в сети Compose.</span>
+            <div class="sequence-arrow" aria-hidden="true">HTTP</div>
+          </li>
+          <li class="sequence-sql">
+            <span class="diagram-assistive">Rust-сервер берёт соединение из пула SQLx и выполняет SELECT 1 в PostgreSQL.</span>
+            <div class="sequence-arrow" aria-hidden="true"><code>SELECT 1</code></div>
+          </li>
+          <li class="sequence-budget">До 2 секунд на соединение и запрос</li>
+          <li class="sequence-outcomes">
+            <div class="sequence-outcome">
+              <small>Проверка успешна</small>
+              <strong>200 OK</strong>
+            </div>
+            <div class="sequence-outcome sequence-outcome--unavailable">
+              <small>Ошибка или тайм-аут</small>
+              <strong>503</strong>
+            </div>
+          </li>
+          <li class="sequence-response sequence-response--api">
+            <span class="diagram-assistive">Axum отправляет ответ в Caddy по HTTP.</span>
+            <div class="sequence-arrow" aria-hidden="true">HTTP-ответ</div>
+          </li>
+          <li class="sequence-response sequence-response--client">
+            <span class="diagram-assistive">Caddy возвращает тот же ответ клиенту по HTTPS.</span>
+            <div class="sequence-arrow" aria-hidden="true">HTTPS-ответ</div>
+          </li>
+          <li class="sequence-recovery">
+            <strong>PostgreSQL восстановилась</strong>
+            <p>Новый <code>GET /health</code> с успешной проверкой БД возвращает <strong>200 OK</strong> без перезапуска сервера.</p>
+          </li>
+        </ol>
+      </div>
+    </figure>
+
+    <h3>Цель и результат</h3>
+    <p>Разработчик получает из чистой копии репозитория работающий локальный сервер. По одному запросу HTTPS можно определить, отвечает ли приложение и доступна ли ему тестовая база данных. Сервер можно проверить без подключения личных аккаунтов и внешних сервисов.</p>
+    <p>BE-001 создаёт основу для следующих серверных задач и предоставляет первой версии Mini App согласованный контракт проверки состояния.</p>
+
+    <div class="note">
+      <strong>Граница этапа 0</strong>
+      <p>В §6 и §7 предусмотрен общий первый MR. Действующий корневой AGENTS.md требует отдельных задач, рабочих деревьев и MR для сервера и клиента. BE-001 охватывает серверную часть. Связанная задача frontend добавит Mini App, генерацию типов TypeScript и совместную проверку контракта.</p>
+      <p>Этап 0 останется открытым до завершения обеих задач и проверки их совместной работы из чистой копии.</p>
+    </div>
+
+    <h3>Что входит в BE-001</h3>
+    <ul>
+      <li>Один серверный процесс на Rust, Tokio и Axum.</li>
+      <li>Локальный HTTPS через Caddy и подключение к тестовой PostgreSQL через SQLx. Caddy, Axum и PostgreSQL запускаются в Docker Compose.</li>
+      <li>Операция получения состояния сервера и её описание в OpenAPI.</li>
+      <li>Безопасные локальные настройки, команды запуска и остановки, серверные тесты, сборка и статические проверки.</li>
+      <li>README, инструкции серверного модуля и серверная проверка в GitHub Actions.</li>
+    </ul>
+
+    <h3>Следующие задачи</h3>
+    <p>Клиент, TypeScript, генерация клиентских типов, Telegram-бот, авторизация, семейные данные, приглашения, календарь, задачи, голосовые сообщения, ИИ, фоновые задания и развёртывание на VPS с публичным доменом относятся к следующим задачам.</p>
+    <p>Проверке доступности PostgreSQL достаточно запроса <code>SELECT 1</code>. Прикладные таблицы, миграции, тестовые семьи и начальное заполнение данными пока не требуются.</p>
+
+    <h3>Роли и права доступа</h3>
+    <ul>
+      <li><strong>Разработчик</strong> запускает и останавливает локальное окружение, меняет локальные настройки и выполняет проверки.</li>
+      <li><strong>Локальный HTTPS-клиент</strong> получает только состояние готовности сервера без авторизации. Операция не предоставляет доступа к содержимому БД.</li>
+      <li><strong>Сервер</strong> подключается к выделенной тестовой БД и выполняет проверочный запрос без изменения данных.</li>
+      <li><strong>CI</strong> выполняет серверные проверки на вымышленных настройках. Личные ключи, рабочие базы и доступ к внешним аккаунтам приложения не требуются.</li>
+    </ul>
+    <p>На хосте публикуется только HTTPS-порт Caddy на <code>127.0.0.1:8443</code>. Caddy обращается к Axum по HTTP внутри сети Compose, а Axum подключается к PostgreSQL в этой же сети.</p>
+
+    <h3>Локальный запуск и настройки</h3>
+    <p>Все команды выполняются из корня рабочего дерева задачи. В README описывается подготовка локального <code>.env</code> из безопасного <code>.env.example</code>. Переменные окружения процесса имеют приоритет над файлом.</p>
+    <ul>
+      <li><code>HTTPS_PORT=8443</code> задаёт порт Caddy на хосте. Клиент обращается по имени <code>localhost</code>. Axum слушает порт <code>8080</code> внутри контейнера, PostgreSQL слушает <code>5432</code> внутри контейнера.</li>
+      <li><code>POSTGRES_DB=family_assistant_dev</code> и <code>POSTGRES_USER=family_dev</code> задают вымышленные реквизиты локальной базы.</li>
+      <li><code>POSTGRES_PASSWORD</code> содержит только локальный тестовый пароль. В примере допускается явно обозначенное демонстрационное значение, непригодное для внешних сред.</li>
+    </ul>
+    <p>Приложение использует те же параметры БД, что и Compose. Строка подключения собирается из проверенных настроек без вывода пароля в журналы. Публикуемый порт должен быть целым числом от 1 до 65535. Пустые обязательные значения отклоняются.</p>
+    <ul>
+      <li><code>make dev</code> запускает Caddy, Axum и PostgreSQL в Compose.</li>
+      <li>Для проверки отказа БД разработчик останавливает только сервис PostgreSQL через Compose, затем запускает его снова. Для сценария холодного старта Caddy и Axum можно запустить без PostgreSQL.</li>
+      <li><code>make dev-down</code> останавливает локальный проект Compose и сохраняет тома разработки.</li>
+    </ul>
+    <p>Caddy выдаёт сертификат для <code>localhost</code> через <code>tls internal</code>. Настройка <code>skip_install_trust</code> оставляет доверие локальному клиенту. Закрытые ключи остаются в томе Caddy. Публичный корневой сертификат берётся из этого тома после запуска и передаётся локальному клиенту через <code>curl --cacert</code>. Такой способ задаёт доверие для одного запроса.</p>
+    <p>Axum запускается независимо от готовности PostgreSQL. До успешного проверочного запроса он сообщает о временной недоступности.</p>
+
+    <h3>Контракт проверки состояния</h3>
+    <p><strong><code>GET https://localhost:8443/health</code></strong> · <code>operationId: getHealth</code></p>
+    <p>Предлагается одна операция проверки готовности приложения к работе с БД. Она не принимает тело запроса, обязательные параметры и данные авторизации. Оба предусмотренных ответа имеют тип <code>application/json</code> и заголовок <code>Cache-Control: no-store</code>.</p>
+
+    <h4>200 OK · Сервер и база готовы</h4>
+    <pre><code>{
+  "status": "ok"
+}</code></pre>
+    <p>Сервер получил соединение с PostgreSQL и результат <code>SELECT 1</code> в установленный срок.</p>
+
+    <h4>503 Service Unavailable · База недоступна</h4>
+    <pre><code>{
+  "status": "unavailable"
+}</code></pre>
+    <p>Подключение не удалось, БД отклонила запрос, исчерпано время ожидания соединения или проверочный запрос завершился ошибкой. Процесс продолжает обслуживать запросы. Если недоступен сам Axum, клиент получает отдельную ошибку прокси от Caddy.</p>
+
+    <div class="note">
+      <strong>Время ожидания и восстановление</strong>
+      <p>На получение соединения и выполнение запроса вместе отводится две секунды. По истечении этого времени обработчик формирует ответ 503. Лимит применяется внутри обработчика Axum. Установление TLS и проксирование запроса измеряются отдельно.</p>
+      <p>Каждый вызов заново проверяет доступность БД. После восстановления PostgreSQL следующий успешный проверочный запрос возвращает 200 без перезапуска приложения.</p>
+    </div>
+
+    <p>В ответах разрешено только обязательное строковое поле <code>status</code> с указанным для соответствующего кода значением. Ответы не содержат имён узлов, версии сервера, параметров подключения, SQL-ошибок и диагностических данных.</p>
+    <p>Повторные и одновременные вызовы не изменяют данные. Проверки используют ограниченный общий пул соединений. При исчерпании пула действует тот же общий лимит ожидания.</p>
+    <p>Неизвестный путь возвращает HTTP 404. Запрос <code>POST /health</code> возвращает HTTP 405. Формат тела этих двух ответов не входит в контракт операции получения состояния.</p>
+
+    <h3>Ошибки запуска и защита данных</h3>
+    <ul>
+      <li>При ошибке конфигурации или конфликте локального порта Caddy команда запуска возвращает ненулевой код с понятной причиной.</li>
+      <li>При недоступности Docker команда запуска окружения завершается с ошибкой. Документация описывает диагностику и повторный запуск.</li>
+      <li>Временная недоступность БД при корректной конфигурации обрабатывается через HTTP 503.</li>
+      <li>Локальные настройки, пароли, строки подключения, ключи и файлы локального CA, записи, выгрузки календарей, веса моделей и результаты сборки исключаются из Git. В журналах допускаются только безопасные категории ошибок.</li>
+    </ul>
+
+    <h3>Критерии приёмки</h3>
+
+    <article class="ac" id="AC-01">
+      <h4>AC-01. Запуск из чистой копии</h4>
+      <p><strong>Условия.</strong> Подготовлена чистая копия ветки. Установлены перечисленные в README инструменты, локальные порты свободны.</p>
+      <p><strong>Действие.</strong> Выполнить шаги настройки из README и запустить <code>make dev</code>.</p>
+      <p><strong>Ожидаемый результат.</strong> Запускаются Caddy, Rust-сервер и тестовая PostgreSQL. После готовности БД запрос к <code>https://localhost:8443/health</code> с проверкой сертификата возвращает 200. Личные ключи и аккаунты не требуются.</p>
+    </article>
+
+    <article class="ac" id="AC-02">
+      <h4>AC-02. Успешная проверка готовности</h4>
+      <p><strong>Условия.</strong> PostgreSQL доступна серверу и выполняет проверочный запрос.</p>
+      <p><strong>Действие.</strong> Отправить <code>GET /health</code> через локальный HTTPS без авторизации.</p>
+      <p><strong>Ожидаемый результат.</strong> Получены HTTP 200, JSON <code>{"status":"ok"}</code> и предусмотренные контрактом заголовки. Дополнительных полей нет.</p>
+    </article>
+
+    <article class="ac" id="AC-03">
+      <h4>AC-03. Недоступность PostgreSQL</h4>
+      <p><strong>Условия.</strong> Конфигурация корректна. Проверяются отдельно запуск без работающей БД, отключение уже работающей БД, отказ подключения и зависание проверки.</p>
+      <p><strong>Действие.</strong> В каждом состоянии отправить <code>GET /health</code>. Для отключения БД повторить запрос через Caddy по HTTPS при работающем Axum.</p>
+      <p><strong>Ожидаемый результат.</strong> Сервер возвращает HTTP 503 и JSON <code>{"status":"unavailable"}</code> с предусмотренными заголовками. Общий срок ожидания БД ограничен двумя секундами. Сервер продолжает принимать запросы.</p>
+    </article>
+
+    <article class="ac" id="AC-04">
+      <h4>AC-04. Восстановление без перезапуска</h4>
+      <p><strong>Условия.</strong> Работающий сервер уже вернул 503 из-за недоступности БД.</p>
+      <p><strong>Действие.</strong> Восстановить PostgreSQL, дождаться её готовности и повторить запрос к тому же HTTPS-адресу до успешного подключения.</p>
+      <p><strong>Ожидаемый результат.</strong> Тот же процесс сервера возвращает 200 после успешной проверки БД. Последующие запросы при доступной БД сохраняют успешный результат.</p>
+    </article>
+
+    <article class="ac" id="AC-05">
+      <h4>AC-05. Повторы и параллельные запросы</h4>
+      <p><strong>Условия.</strong> Тестовая БД доступна и отвечает без задержек. Сервер запущен с ограниченным пулом соединений.</p>
+      <p><strong>Действие.</strong> Выполнить десять последовательных и десять одновременных запросов состояния. Отдельно воспроизвести исчерпание пула дольше установленного срока.</p>
+      <p><strong>Ожидаемый результат.</strong> При доступных ресурсах все запросы возвращают 200. При истечении срока ожидания возвращается 503. Обработчики не создают таблиц и записей, приложение продолжает работать, число соединений не превышает настроенный предел.</p>
+    </article>
+
+    <article class="ac" id="AC-06">
+      <h4>AC-06. Соответствие серверного API описанию</h4>
+      <p><strong>Условия.</strong> В репозитории есть <code>contracts/openapi.yaml</code> и тесты маршрутизатора.</p>
+      <p><strong>Действие.</strong> Проверить описание операции, фактические ответы 200 и 503, неизвестный путь и <code>POST /health</code>. В изолированной тестовой копии контракта изменить ожидаемое значение статуса.</p>
+      <p><strong>Ожидаемый результат.</strong> Описание OpenAPI разбирается и соответствует маршруту, методу, кодам, заголовкам и схемам ответов. Расхождение с изменённой схемой приводит к падению проверки. Неизвестный путь возвращает 404, неподдерживаемый POST возвращает 405.</p>
+    </article>
+
+    <article class="ac" id="AC-07">
+      <h4>AC-07. Безопасная конфигурация и диагностика</h4>
+      <p><strong>Условия.</strong> Подготовлены локальные тестовые настройки с вымышленным паролем-маркером, некорректным портом, пустым обязательным значением и занятым HTTPS-портом.</p>
+      <p><strong>Действие.</strong> Проверить штатный запуск, адреса прослушивания, ошибки запуска, ошибку подключения к БД, журналы и состав файлов Git.</p>
+      <p><strong>Ожидаемый результат.</strong> Единственный опубликованный порт принадлежит Caddy и привязан к <code>127.0.0.1</code>. Некорректные настройки и занятый HTTPS-порт приводят к ненулевому коду завершения. Пароль-маркер и строка подключения отсутствуют в ответах и журналах. Локальный <code>.env</code> и результаты сборки исключены из Git, безопасный пример доступен.</p>
+    </article>
+
+    <article class="ac" id="AC-08">
+      <h4>AC-08. Воспроизводимые серверные проверки</h4>
+      <p><strong>Условия.</strong> Установлен зафиксированный набор инструментов Rust с rustfmt и Clippy. Доступны зависимости Cargo.</p>
+      <p><strong>Действие.</strong> Выполнить <code>make check-backend</code> из корня. Проверить распространение ошибки на примере намеренно нарушенного тестового ожидания в изолированной копии.</p>
+      <p><strong>Ожидаемый результат.</strong> Команда проверяет форматирование, Clippy, сборку, тесты Cargo и соответствие серверных ответов OpenAPI. Успешный прогон возвращает 0, ошибка любого обязательного шага возвращает ненулевой код. Для базового прогона работающая PostgreSQL не нужна.</p>
+    </article>
+
+    <article class="ac" id="AC-09">
+      <h4>AC-09. Проверка с настоящей тестовой PostgreSQL</h4>
+      <p><strong>Условия.</strong> Docker Compose доступен. Используется выделенная тестовая база без прикладных таблиц.</p>
+      <p><strong>Действие.</strong> Выполнить <code>make check-backend-db</code>. Проверить успешное соединение, отключение PostgreSQL и последующее восстановление.</p>
+      <p><strong>Ожидаемый результат.</strong> Через один HTTPS-адрес с проверкой сертификата получена последовательность 200 → 503 → 200 на одном процессе приложения. Проверка завершается ненулевым кодом при ошибке или недоступном обязательном окружении. После завершения освобождены ресурсы, созданные проверкой.</p>
+    </article>
+
+    <article class="ac" id="AC-10">
+      <h4>AC-10. Честный статус общей проверки</h4>
+      <p><strong>Условия.</strong> В ветке BE-001 отсутствуют frontend и сгенерированные клиентские типы.</p>
+      <p><strong>Действие.</strong> Выполнить <code>make check</code>.</p>
+      <p><strong>Ожидаемый результат.</strong> Команда выполняет обе серверные проверки и возвращает их общий результат. В выводе и README указано, что охват команды в BE-001 ограничен сервером. Проверку Mini App и клиентских типов добавит связанная задача frontend.</p>
+    </article>
+
+    <article class="ac" id="AC-11">
+      <h4>AC-11. Документация и инструкции модуля</h4>
+      <p><strong>Условия.</strong> Подготовлена чистая копия ветки с изменениями BE-001.</p>
+      <p><strong>Действие.</strong> Пройти README от настройки до остановки окружения, повторно запустить сервис, проверить ссылки и инструкции из корня и <code>backend/</code>.</p>
+      <p><strong>Ожидаемый результат.</strong> Все серверные команды и примеры воспроизводимы. Корневой индекс ведёт к <code>backend/AGENTS.md</code>. Инструкции описывают ответственность, API, ошибки, доступ, зависимости, данные, побочные эффекты, повторы, параллельность и проверки. Ограничения этапа 0 указаны явно.</p>
+    </article>
+
+    <article class="ac" id="AC-12">
+      <h4>AC-12. Серверная проверка в CI</h4>
+      <p><strong>Условия.</strong> В GitHub открыт запрос на слияние в <code>develop</code> и разрешён запуск GitHub Actions.</p>
+      <p><strong>Действие.</strong> Проверить запуск серверного workflow для изменений ветки.</p>
+      <p><strong>Ожидаемый результат.</strong> CI выполняет <code>make check-backend</code> и <code>make check-backend-db</code> в подготовленном окружении. Интеграционный прогон идёт через Caddy с проверкой TLS. Ошибка любой команды приводит к ошибке проверки. В названии и отчёте отражён серверный охват. При недоступности Actions фактический запуск получает статус BLOCKED с указанием причины.</p>
+    </article>
+    <article class="ac" id="AC-13">
+      <h4>AC-13. Доверенный локальный HTTPS</h4>
+      <p><strong>Условия.</strong> Запущено окружение Compose. Клиенту доступны публичный сертификат CA этого окружения и отдельный посторонний CA для отрицательной проверки.</p>
+      <p><strong>Действие.</strong> Запросить <code>https://localhost:8443/health</code> с каждым из двух CA. Проверить опубликованные порты, попробовать открытый HTTP на HTTPS-порту и отдельно остановить Axum при работающих Caddy и PostgreSQL.</p>
+      <p><strong>Ожидаемый результат.</strong> С CA окружения проверяются цепочка и имя <code>localhost</code>, запрос с посторонним CA отклоняется на этапе TLS. На хосте опубликован только HTTPS-порт Caddy на loopback. Открытый HTTP не возвращает данные <code>/health</code>. Остановка Axum даёт ошибку прокси, а остановка только базы даёт предусмотренный JSON со статусом 503. Проверка использует доверие самого клиента. Закрытые ключи хранятся в томе Caddy.</p>
+    </article>
+  </section>
+
+  <section id="implementation">
+    <h2>2. План реализации</h2>
+
+    <h3>Исходное состояние и ограничения</h3>
+    <p>Рабочее дерево задачи привязано к ветке <code>codex/be-001-backend-bootstrap</code>. На момент анализа его HEAD совпадает с локальной веткой <code>develop</code> на коммите <code>bdc2922</code>. Изменений в рабочем дереве при осмотре не обнаружено.</p>
+    <p>В исходной версии присутствуют общий план, корневые инструкции и модуль метрик. Каталоги приложения, вложенные инструкции backend и frontend, README, Makefile, OpenAPI и CI приложения отсутствуют. Шаблоны в §6 использованы как ориентир для новой структуры.</p>
+
+    <div class="warning">
+      <strong>Ограничение среды на момент анализа</strong>
+      <p>В PATH текущей сессии доступны <code>make</code> и <code>curl</code>. Команды <code>rustc</code>, <code>cargo</code>, <code>docker</code> и <code>psql</code> не найдены. Готовность Docker Compose и запущенного Docker Engine не подтверждена.</p>
+      <p>Зависимости не устанавливались. Реализация, RED, сборка, тесты, запуск PostgreSQL и CI не выполнялись. Все перечисленные далее проверки запланированы.</p>
+    </div>
+
+    <h3>Шаг 1. Подготовить условия разработки</h3>
+    <p class="refs">AC-01 · AC-08 · AC-09 · AC-11</p>
+    <ul>
+      <li>После утверждения спецификации проверить доступность Rust, Cargo, rustfmt, Clippy, Docker Engine, Docker Compose v2 и Make. При отсутствии локальных инструментов использовать изолированное окружение с этим набором инструментов. Параметры локального запуска зафиксировать в README.</li>
+      <li>Зафиксировать конкретную доступную стабильную версию Rust в <code>backend/rust-toolchain.toml</code> с необходимыми компонентами. Использовать её локально и в CI.</li>
+      <li>Хранить <code>backend/Cargo.lock</code> в Git. Сборку и тесты выполнять с <code>--locked</code>.</li>
+      <li>Для проверки готовности БД использовать средства контейнера PostgreSQL. Установка отдельного локального клиента <code>psql</code> не обязательна.</li>
+    </ul>
+    <p>Первая загрузка Rust-зависимостей и образов для Compose потребует доступа к соответствующим реестрам либо заранее подготовленного кеша.</p>
+
+    <h3>Шаг 2. Подготовить проверки до реализации</h3>
+    <p class="refs">AC-01–AC-13</p>
+    <p>После явного утверждения этой версии плана оркестратор параллельно передаёт работу автору автоматических тестов и автору ручных сценариев.</p>
+    <ul>
+      <li>Автор автоматических тестов готовит минимальную инфраструктуру запуска тестов нового Rust-пакета, тесты маршрутизатора, конфигурации, обработки ошибок, тайм-аута и соответствия контракту. Производственная логика в этот шаг не входит.</li>
+      <li>Для RED использовать исполняемую проверку отсутствующего поведения. При необходимости начать с минимального тестового каркаса без реализованной операции. Ошибка установки, отсутствие Cargo или неработающий Docker не подтверждают RED.</li>
+      <li>Автор ручных сценариев готовит <code>specs/BE-001/manual-cases.md</code> с номерами TC, вымышленными настройками, ожидаемыми ответами и связями с AC.</li>
+      <li>Оркестратор передаёт ручные сценарии на пользовательское ревью, затем направляет оба набора проверок и подтверждение RED независимому ревьюеру тестов.</li>
+    </ul>
+    <p>Реализация начинается после устранения блокирующих замечаний. Изменение требований возвращает задачу к согласованию обновлённой версии спецификации.</p>
+
+    <h3>Шаг 3. Создать локальное окружение</h3>
+    <p class="refs">AC-01 · AC-03 · AC-07 · AC-09 · AC-11 · AC-13</p>
+    <ul>
+      <li>Добавить <code>compose.yaml</code>, <code>Caddyfile</code>, <code>backend/Dockerfile</code>, <code>.env.example</code> и Makefile. Дополнить существующий <code>.gitignore</code> без удаления правил модуля метрик.</li>
+      <li>Зафиксировать версии образов. Настроить локальный TLS в Caddy для <code>localhost</code>, публикацию HTTPS на <code>127.0.0.1</code> и reverse proxy к Axum по имени сервиса. Axum слушает интерфейс своего контейнера. Добавить проверку готовности PostgreSQL без жёсткой зависимости старта Axum от готовности БД.</li>
+      <li>Разделить окружения разработки и интеграционной проверки с помощью разных имён проектов Compose и отдельных портов. Проверка не должна останавливать запущенную разработчиком БД.</li>
+      <li>Для интеграционного прогона использовать временное хранилище. Предусмотреть очистку ресурсов созданного тестового проекта и при успешном завершении, и при ошибке.</li>
+      <li>Проверять настройки перед запуском. Описать порядок устранения конфликтов портов, недоступности Docker и ошибок подключения.</li>
+    </ul>
+    <p>Для сквозной проверки Compose запускает все три сервиса. Базовые Cargo-команды для разработки выполняются из <code>backend/</code>. README описывает извлечение только публичного CA из тома Caddy и проверку HTTPS через <code>curl --cacert</code>.</p>
+
+    <h3>Шаг 4. Реализовать сервер и операцию готовности</h3>
+    <p class="refs">AC-02 · AC-03 · AC-04 · AC-05 · AC-07</p>
+    <ul>
+      <li>Создать один Rust-пакет в <code>backend/</code> с точкой входа, загрузкой конфигурации, созданием маршрутизатора и проверкой БД. Разделить эти части так, чтобы маршрутизатор проверялся без запуска сетевого сервера.</li>
+      <li>Использовать Tokio для асинхронного выполнения, Axum для HTTP, Serde для JSON и SQLx для PostgreSQL.</li>
+      <li>Создать пул SQLx с ленивым подключением, минимумом в ноль и максимумом в пять соединений. Это позволяет запускать HTTP-сервис при временной недоступности PostgreSQL.</li>
+      <li>Ограничить общей двухсекундной границей получение соединения и выполнение <code>SELECT 1</code>. Возвращать 200 только при успешном результате проверки.</li>
+      <li>Преобразовывать ошибки и истечение срока ожидания в единый ответ 503. Не передавать клиенту внутреннее содержимое ошибок драйвера.</li>
+      <li>Дать тестам возможность подменять результат проверки БД. Для проверки реальной связи с PostgreSQL использовать тот же серверный обработчик и настоящий драйвер.</li>
+    </ul>
+    <p>Для выполнения фиксированного запроса достаточно SQLx без подготовки прикладной схемы и подключения к живой базе во время компиляции. Это сохраняет возможность независимой сборки и запуска базовых тестов.</p>
+
+    <h3>Шаг 5. Зафиксировать OpenAPI</h3>
+    <p class="refs">AC-02 · AC-03 · AC-06 · AC-10</p>
+    <ul>
+      <li>Создать <code>contracts/openapi.yaml</code> в формате OpenAPI 3.0.3 с версией API <code>0.1.0</code>, локальным <code>servers.url</code> <code>https://localhost:8443</code> и единственной операцией <code>GET /health</code>.</li>
+      <li>Описать ответы 200 и 503 отдельными схемами с обязательным полем <code>status</code>, одноэлементным <code>enum</code> и запретом дополнительных свойств. Указать тип содержимого и заголовок управления кешированием.</li>
+      <li>Добавить автоматическую проверку разбора OpenAPI и соответствия фактических ответов маршрутизатора описанным операциям и схемам. Проверять структуру и значения JSON независимо от порядка ключей и пробелов.</li>
+      <li>В отрицательных тестах проверять обнаружение несовпадения пути, HTTP-кода, обязательного поля и допустимого значения статуса.</li>
+    </ul>
+    <p>OpenAPI станет общей точкой передачи требований клиентской задаче. Генератор TypeScript, клиентские файлы и проверка их актуальности появятся в её отдельном MR.</p>
+
+    <h3>Шаг 6. Автоматизировать проверки и CI</h3>
+    <p class="refs">AC-08 · AC-09 · AC-10 · AC-12 · AC-13</p>
+    <p>Цель <code>make check-backend</code> выполняет из каталога Rust-пакета следующие команды с остановкой при первой ошибке.</p>
+    <pre><code>cargo fmt --all -- --check
+cargo clippy --locked --all-targets -- -D warnings
+cargo build --locked
+cargo test --locked</code></pre>
+    <p>В базовый набор входят тесты HTTP, настроек, обработки сбоев и серверного контракта. Тест с реальной БД запускается отдельной командой <code>make check-backend-db</code> и обращается к Caddy через HTTPS с проверкой имени и CA. Для ожидания готовности окружения и восстановления БД используются ограниченные по времени повторные проверки.</p>
+
+    <div class="note">
+      <strong>Временное поведение make check</strong>
+      <p>Общая цель запускает <code>make check-backend</code> и <code>make check-backend-db</code>. В выводе она обозначает серверный охват. Код завершения равен 0 при успешном завершении обеих команд и ненулевой при ошибке хотя бы одной.</p>
+      <p>Для приёмки BE-001 используются результаты двух серверных команд. Полная проверка из §6 появится в связанной задаче frontend и будет включать проверку соответствия OpenAPI и типов клиента.</p>
+    </div>
+
+    <p>Удалённый репозиторий <code>origin</code> расположен на GitHub. Предлагается добавить <code>.github/workflows/backend.yml</code> для события <code>pull_request</code> с целевой веткой <code>develop</code>.</p>
+    <ul>
+      <li>Использовать Linux-окружение с доступным Docker Compose, зафиксированным Rust и минимальными правами чтения репозитория.</li>
+      <li>Выполнять обе серверные команды без личных секретов. Ошибка обязательного шага завершает workflow с ошибкой.</li>
+      <li>Назвать проверку «Backend», чтобы её успешный результат однозначно отражал охват.</li>
+      <li>В связанной клиентской задаче подключить общую команду после появления frontend и проверки актуальности сгенерированных типов.</li>
+    </ul>
+    <p>Настройки GitHub Actions, права доступа и возможность фактического запуска в удалённом репозитории пока не подтверждены. Их проверка запланирована после публикации ветки.</p>
+
+    <h3>Шаг 7. Описать модуль и передачу работы клиенту</h3>
+    <p class="refs">AC-01 · AC-06 · AC-10 · AC-11</p>
+    <ul>
+      <li>В корневом README перечислить зависимости, версии, подготовку окружения, запуск, остановку, диагностику и команды проверок. Добавить примеры запросов и обоих ответов.</li>
+      <li>Создать <code>backend/AGENTS.md</code> по требованиям корневого файла и добавить ссылку на него в индекс модулей.</li>
+      <li>Описать назначение OpenAPI в README. Отдельно указать границы серверной проверки и ожидаемое поведение общей команды до появления клиента.</li>
+      <li>Зафиксировать для связанной задачи frontend необходимость генерации типов из OpenAPI, отображения состояний 200 и 503, обработки недоступности HTTPS, расширения <code>make dev</code> и включения проверки рассинхронизации клиента.</li>
+    </ul>
+
+    <h3>Шаг 8. Провести приёмку и подготовить MR</h3>
+    <p class="refs">AC-01–AC-13</p>
+    <ol>
+      <li>После GREEN и рефакторинга выполнить серверные проверки, интеграционный прогон и проверку временного поведения общей команды. Зафиксировать команды, версии и результаты.</li>
+      <li>Передать все изменения относительно <code>develop</code>, включая новые файлы, независимому ревьюеру кода. После исправлений повторить затронутые проверки и ревью.</li>
+      <li>Передать прошедшую ревью версию отдельному ручному тестировщику. Проверить чистую копию, доверенный HTTPS, отказ и восстановление БД, настройки, адреса прослушивания, отсутствие утечек и инструкции.</li>
+      <li>Для каждого AC собрать подтверждения автоматических и ручных проверок. Отдельно отметить недоступные проверки и причины блокировок.</li>
+      <li>Проверить состав изменений и подготовить отдельный MR из ветки BE-001 в <code>develop</code>. Включить ссылки на спецификацию, ручные сценарии и сводку результатов. После публикации проверить фактический результат серверного CI.</li>
+    </ol>
+    <p>Оркестратор ведёт единый журнал Full по инструкции проекта. Пропущенные измерения и недоступные проверки отражаются явно. Слияние ветки в объём BE-001 не входит.</p>
+
+    <h3>Риски и способы проверки</h3>
+    <ul>
+      <li><strong>Ошибки доверия и маршрутизации.</strong> Проверить привязку Caddy к loopback, имя сертификата, результат с посторонним CA и связь Caddy с Axum внутри Compose.</li>
+      <li><strong>Зависание при сбое БД.</strong> Проверить задержку получения соединения и выполнения SQL раздельно, убедиться в соблюдении общего срока ожидания.</li>
+      <li><strong>Устаревшие соединения после перезапуска PostgreSQL.</strong> Проверить отключение и восстановление настоящего контейнера на работающем процессе сервера.</li>
+      <li><strong>Утечка настроек.</strong> Использовать вымышленный пароль-маркер и проверить ответы, журналы, конфигурацию Git и вывод команд.</li>
+      <li><strong>Конфликт локальных окружений.</strong> Проверить параллельное существование окружения разработки и интеграционного прогона. Убедиться в сохранности первого после завершения второго.</li>
+      <li><strong>Ложное подтверждение готовности этапа 0.</strong> Проверить, что вывод <code>make check</code> и название проверки в CI обозначают серверный охват.</li>
+    </ul>
+
+    <h3>Открытые вопросы для согласования</h3>
+    <p>Исходная просьба задаёт направление разработки. Предлагаемые решения этой редакции вынесены на согласование.</p>
+    <ol>
+      <li><strong>Локальный HTTPS.</strong> Caddy принимает запрос на <code>https://localhost:8443</code>, Axum обрабатывает его внутри Compose.</li>
+      <li><strong>Смысл проверки состояния.</strong> Предлагается включить PostgreSQL в готовность единственной операции <code>GET /health</code>. Это позволит сразу проверить серверную интеграцию и обработку временного отказа. Отдельная операция проверки жизнеспособности процесса пока не требуется.</li>
+      <li><strong>Поведение общей проверки.</strong> До появления frontend предлагается выполнять через <code>make check</code> обе серверные проверки и явно обозначать их охват.</li>
+      <li><strong>Подготовка рабочей машины.</strong> Для исполняемых проверок потребуется среда с Rust и Docker Compose. Доступность проверим перед подготовкой RED.</li>
+      <li><strong>Удалённый CI.</strong> Предлагается серверный workflow GitHub Actions. Возможность его запуска предстоит подтвердить настройками репозитория и фактическим прогоном.</li>
+    </ol>
+
+    <div class="note">
+      <strong>Статус версии 1.2</strong>
+      <p>Редакция 1.2 добавляет локальный HTTPS, обновляет обе схемы и вводит AC-13. После одобрения оркестратор сможет перейти к подготовке тестов. До согласования спецификации реализация не начинается.</p>
+    </div>
+  </section>
+</main>
+</body>
+</html>
