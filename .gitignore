@@ -5,3 +5,28 @@
 __pycache__/
 *.py[cod]
 .DS_Store
+
+# Local backend configuration, build artifacts and CA files
+.env
+.env.*
+!.env.example
+/backend/target/
+/.local/
+*.crt
+*.key
+*.pem
+
+# Local recordings, calendar exports and model weights
+*.ogg
+*.oga
+*.opus
+*.wav
+*.m4a
+*.mp3
+*.flac
+*.ics
+*.safetensors
+*.gguf
+*.onnx
+*.pt
+*.pth

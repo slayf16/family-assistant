@@ -1,0 +1,49 @@
+openapi: 3.0.3
+info:
+  title: Семейный помощник
+  version: 0.1.0
+servers:
+  - url: https://localhost:8443
+    description: Локальное окружение Docker Compose
+paths:
+  /health:
+    get:
+      operationId: getHealth
+      summary: Проверить готовность сервера и PostgreSQL
+      responses:
+        '200':
+          description: Проверка PostgreSQL успешно выполнена.
+          headers:
+            Cache-Control:
+              required: true
+              schema:
+                type: string
+                enum: [no-store]
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [status]
+                additionalProperties: false
+                properties:
+                  status:
+                    type: string
+                    enum: [ok]
+        '503':
+          description: PostgreSQL недоступна или проверка превысила двухсекундный лимит.
+          headers:
+            Cache-Control:
+              required: true
+              schema:
+                type: string
+                enum: [no-store]
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [status]
+                additionalProperties: false
+                properties:
+                  status:
+                    type: string
+                    enum: [unavailable]
