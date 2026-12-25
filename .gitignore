@@ -6,6 +6,10 @@ __pycache__/
 *.py[cod]
 .DS_Store
 
+# Local task plans and manual test cases
+/specs/*/plan.html
+/specs/*/manual-cases.md
+
 # Local backend configuration, build artifacts and CA files
 .env
 .env.*
@@ -15,6 +19,14 @@ __pycache__/
 *.crt
 *.key
 *.pem
+
+# Frontend dependencies and generated build output
+/frontend/node_modules/
+/frontend/dist/
+/frontend/.vite/
+/frontend/.cache/
+/frontend/coverage/
+/frontend/*.tsbuildinfo
 
 # Local recordings, calendar exports and model weights
 *.ogg

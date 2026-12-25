@@ -1,0 +1,19 @@
+{
+	auto_https disable_redirects
+	skip_install_trust
+	servers {
+		protocols h1 h2
+	}
+}
+
+localhost {
+	tls internal
+
+	handle /health {
+		reverse_proxy backend:8080
+	}
+
+	handle {
+		reverse_proxy frontend:5173
+	}
+}

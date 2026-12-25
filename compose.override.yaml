@@ -1,0 +1,17 @@
+services:
+  frontend:
+    build: ./frontend
+    healthcheck:
+      test:
+        - CMD
+        - node
+        - --input-type=module
+        - -e
+        - "const response = await fetch('http://127.0.0.1:5173/'); process.exit(response.ok ? 0 : 1)"
+      interval: 2s
+      timeout: 2s
+      retries: 15
+
+  caddy:
+    volumes:
+      - ./Caddyfile.dev:/etc/caddy/Caddyfile:ro
