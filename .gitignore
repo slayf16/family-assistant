@@ -6,10 +6,6 @@ __pycache__/
 *.py[cod]
 .DS_Store
 
-# Local task plans and manual test cases
-/specs/*/plan.html
-/specs/*/manual-cases.md
-
 # Local backend configuration, build artifacts and CA files
 .env
 .env.*
