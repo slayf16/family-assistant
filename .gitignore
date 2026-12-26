@@ -16,6 +16,14 @@ __pycache__/
 *.key
 *.pem
 
+# Frontend dependencies and generated build output
+/frontend/node_modules/
+/frontend/dist/
+/frontend/.vite/
+/frontend/.cache/
+/frontend/coverage/
+/frontend/*.tsbuildinfo
+
 # Local recordings, calendar exports and model weights
 *.ogg
 *.oga
